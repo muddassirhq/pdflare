@@ -1,6 +1,6 @@
 {
 	// Shared render service. Deployed on its own, on the Workers Paid account (containers need it).
-	"name": "render",
+	"name": "typst-render",
 	"main": "src/worker.ts",
 	"compatibility_date": "2026-04-01",
 	"containers": [

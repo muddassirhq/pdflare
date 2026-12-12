@@ -1,4 +1,4 @@
-# Render service
+# typst-render
 
 Compiles Typst to PDF or SVG over HTTP for any client product. A Worker checks the caller's key, and a Cloudflare Container runs the native Typst compiler (typst.ts 0.7.0, the same Typst the VirtualCFO browser app uses).
 
@@ -61,7 +61,7 @@ pnpm install
 npx wrangler login
 pnpm deploy                      # builds the image, pushes it and deploys the Worker
 npx wrangler secret put RENDER_KEYS
-curl https://render.<your-subdomain>.workers.dev/health
+curl https://typst-render.<your-subdomain>.workers.dev/health
 ```
 
 Or connect this repository in the Cloudflare dashboard (Workers & Pages, Create, Import a repository). Builds then deploy on every push to `main`. Set `RENDER_KEYS` under the Worker's Settings, Variables and Secrets.
