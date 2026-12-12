@@ -1,0 +1,27 @@
+{
+  "name": "render",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typst to PDF and SVG over HTTP, for any client product: a Worker front door and a container compiler",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "fonts": "node scripts/fetch-fonts.ts .fonts",
+    "serve": "FONT_DIRS=.fonts WORKSPACE=.project node container/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p container",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260828.1",
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
+    "@types/node": "^26.4.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.127.1"
+  }
+}

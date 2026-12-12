@@ -1,0 +1,4 @@
+.fonts/
+.project/
+node_modules/
+.wrangler/
