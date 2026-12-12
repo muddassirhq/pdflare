@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { authenticate, fontFamilies, route } from "../src/gate.ts";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
-const keys = JSON.stringify({ virtualcfo: sha("key-one"), crm: sha("key-two") });
+const keys = JSON.stringify({ billing: sha("key-one"), crm: sha("key-two") });
 
 describe("render front door", () => {
   it("knows each client by its key", async () => {
-    expect(await authenticate("Bearer key-one", keys)).toEqual({ client: "virtualcfo" });
+    expect(await authenticate("Bearer key-one", keys)).toEqual({ client: "billing" });
     expect(await authenticate("Bearer key-two", keys)).toEqual({ client: "crm" });
   });
 

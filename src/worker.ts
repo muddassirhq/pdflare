@@ -1,4 +1,4 @@
-// Render service: compiles Typst to PDF or SVG for any client product that holds a key.
+// PDFlare Worker: compiles Typst to PDF or SVG for any app that holds a key.
 // The Worker checks the key and the request's shape; the compile runs in a container (see Dockerfile).
 
 import { Container, getRandom } from "@cloudflare/containers";
