@@ -1,0 +1,51 @@
+{
+  "name": "pdflare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serverless PDF rendering for any app, on Cloudflare Workers or Vercel",
+  "license": "Apache-2.0",
+  "author": "muddassirhq (https://github.com/muddassirhq)",
+  "homepage": "https://github.com/muddassirhq/pdflare#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muddassirhq/pdflare.git"
+  },
+  "bugs": {
+    "url": "https://github.com/muddassirhq/pdflare/issues"
+  },
+  "funding": "https://github.com/sponsors/muddassirhq",
+  "keywords": [
+    "pdf",
+    "pdf-generation",
+    "serverless",
+    "cloudflare-workers",
+    "vercel",
+    "typst",
+    "invoice",
+    "pdf-a"
+  ],
+  "type": "module",
+  "scripts": {
+    "fonts": "node scripts/fetch-fonts.ts .fonts",
+    "serve": "FONT_DIRS=.fonts WORKSPACE=.project node container/main.ts",
+    "pretest": "node scripts/fetch-fonts.ts .fonts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p container && tsc --noEmit -p api",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7",
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260828.1",
+    "@types/node": "^26.4.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.127.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

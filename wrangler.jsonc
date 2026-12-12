@@ -1,0 +1,21 @@
+{
+	// Shared render service. Deployed on its own, on the Workers Paid account (containers need it).
+	"name": "pdflare",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-04-01",
+	"containers": [
+		{
+			"class_name": "RenderContainer",
+			"image": "./Dockerfile",
+			// 1/4 vCPU, 1 GiB: a one-page invoice compiles in about 20 ms.
+			"instance_type": "basic",
+			"max_instances": 3
+		}
+	],
+	"durable_objects": {
+		"bindings": [{ "name": "RENDER_CONTAINER", "class_name": "RenderContainer" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RenderContainer"] }],
+	"observability": { "logs": { "enabled": true } }
+	// Secret, set with `wrangler secret put RENDER_KEYS`: {"<client>": "<sha256 hex of its key>"}.
+}

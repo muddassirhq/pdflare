@@ -1,0 +1,177 @@
+<div align="center">
+
+# PDFlare
+
+**Serverless PDF rendering for any app.**
+Send a template and data over HTTP, get a pixel-perfect PDF back. No servers to run.
+
+[![CI](https://github.com/muddassirhq/pdflare/actions/workflows/ci.yml/badge.svg)](https://github.com/muddassirhq/pdflare/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/muddassirhq/pdflare?style=social)](https://github.com/muddassirhq/pdflare/stargazers)
+[![Sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-ea4aaa)](https://github.com/sponsors/muddassirhq)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/muddassirhq/pdflare)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmuddassirhq%2Fpdflare&env=RENDER_KEYS&envDescription=JSON%20map%20of%20app%20name%20to%20the%20SHA-256%20of%20its%20API%20key&envLink=https%3A%2F%2Fgithub.com%2Fmuddassirhq%2Fpdflare%23api-keys)
+
+</div>
+
+---
+
+## Why PDFlare
+
+Most PDF services run a headless browser on a server you have to size, patch and pay for around the clock. PDFlare compiles documents with [Typst](https://typst.app), a modern typesetting system, and runs on serverless platforms that scale to zero.
+
+- **Serverless.** Deploys to Cloudflare Workers (with Containers) or Vercel Functions. It sleeps when idle and wakes on the next request.
+- **Fast.** A one-page document compiles in about 20 ms once warm.
+- **Any app, one service.** Each app gets its own API key. Only key hashes are stored.
+- **Reproducible.** The same request and timestamp always give the same bytes.
+- **E-invoicing ready.** PDF/A-2b, A-3b, A-3u and A-4 output. PDF/A-3 can embed an XML invoice inside the PDF.
+- **Sandboxed.** No network at compile time, no package downloads, a 20 s limit per compile and an empty workspace per job.
+- **Fonts built in.** Fonts listed in `fonts.json` are fetched at build time and checked by SHA-256.
+
+## Quick start
+
+1. Deploy with one of the buttons above.
+2. Create an API key and its hash:
+
+   ```sh
+   KEY=$(openssl rand -hex 32)
+   printf '%s' "$KEY" | sha256sum
+   ```
+
+3. Set `RENDER_KEYS` to `{"my-app": "<hash>"}` (see [API keys](#api-keys)).
+4. Render your first PDF:
+
+   ```sh
+   curl -X POST https://<your-deployment>/v1/render \
+     -H "Authorization: Bearer $KEY" \
+     -H "Content-Type: application/json" \
+     -d '{"main": "= Hello\nYour first PDF."}' \
+     -o hello.pdf
+   ```
+
+## Examples
+
+Data and images travel with the request. Templates read them as files:
+
+```json
+{
+  "main": "#let d = json(\"data.json\")\n= Invoice #d.number\nTotal: #d.total",
+  "files": { "data.json": "{\"number\": \"INV-001\", \"total\": \"1,250.00\"}" },
+  "pdf": { "standard": "a-3b" }
+}
+```
+
+Values in `inputs` are read in Typst as `sys.inputs`. Binary files are sent as `{ "base64": "..." }`.
+
+## API reference
+
+Every call except `/health` sends `Authorization: Bearer <key>`.
+
+`POST /v1/render`, body JSON:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `main` | string | Typst source of the main file (required) |
+| `files` | object | Files the main file reads, by project path: a string for text, `{ "base64": "..." }` for bytes |
+| `inputs` | object of strings | Read in Typst as `sys.inputs` |
+| `format` | `pdf` or `svg` | Default `pdf` |
+| `pdf.standard` | string | `1.7`, `2.0`, `a-2b`, `a-3b`, `a-3u`, `a-4`. `a-3b` lets a template attach an XML invoice inside the PDF |
+| `pdf.timestamp` | integer | Creation time in seconds since 1970. The same request and timestamp give the same bytes |
+
+Answers:
+
+| Status | Body |
+|---|---|
+| 200 | The PDF or SVG. `x-render-pages` and `x-render-ms` headers |
+| 400 | `{ "error": "bad_request", "message" }` |
+| 401 | Missing or wrong key |
+| 413 | Body over 10 MB |
+| 422 | `{ "error": "compile_failed", "diagnostics": [{ "message", "path", "range", "severity" }] }` |
+| 504 | The compile ran over 20 s and was stopped |
+
+`GET /v1/fonts` lists the font families and weights the service holds (from `fonts.json`). Templates cannot import Typst packages: send their files in `files`.
+
+## API keys
+
+`RENDER_KEYS` holds a JSON object of app name to the SHA-256 (hex) of that app's key. Give each app its own key, so one can be rotated without touching the others:
+
+```json
+{"billing": "<sha256 of key one>", "crm": "<sha256 of key two>"}
+```
+
+- **Cloudflare:** `npx wrangler secret put RENDER_KEYS`, or the Worker's Settings, Variables and Secrets.
+- **Vercel:** Project Settings, Environment Variables.
+
+## Deployment
+
+### Cloudflare Workers
+
+Needs the Workers Paid plan, because Containers are part of it. The included usage covers a small instance that sleeps after 5 minutes idle.
+
+```sh
+pnpm install
+npx wrangler login
+pnpm run deploy            # builds the container image with Docker, then deploys
+npx wrangler secret put RENDER_KEYS
+```
+
+Or import the repository in the Cloudflare dashboard (Workers & Pages, Create, Import a repository) to deploy on every push.
+
+### Vercel
+
+Click **Deploy with Vercel** above, or import the repository in the Vercel dashboard. The build fetches the fonts and the compiler runs inside the function.
+
+| Limit on Vercel | Value |
+|---|---|
+| Request body | 4.5 MB (Vercel Functions limit) |
+| Time per request | 30 s (`maxDuration` in `vercel.json`) |
+| Memory | 1024 MB |
+
+### How it works
+
+| Platform | Front door | Compiler |
+|---|---|---|
+| Cloudflare | Worker (`src/worker.ts`) checks the key and the request | Cloudflare Container (`container/`, `Dockerfile`) |
+| Vercel | Function (`api/index.ts`) with the same checks | In the same function |
+
+Both use the same key check (`src/gate.ts`), request rules (`container/protocol.ts`) and compiler (`container/compile.ts`).
+
+## Development
+
+```sh
+pnpm install
+pnpm test           # fetches the fonts once, then runs the tests with the real compiler
+pnpm typecheck
+pnpm run serve      # the compiler on http://localhost:8080 (POST /render, no key check)
+```
+
+Requires Node.js 22.18 or newer.
+
+## Roadmap
+
+- Typed client SDKs for TypeScript and Python.
+- Image output (PNG).
+- Custom fonts per request.
+
+Ideas and votes are welcome in [Discussions](https://github.com/muddassirhq/pdflare/discussions).
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## Sponsors
+
+PDFlare is free and open source. If it saves you time or money, consider [sponsoring its development](https://github.com/sponsors/muddassirhq).
+
+## Author
+
+PDFlare is created and maintained by [@muddassirhq](https://github.com/muddassirhq).
+
+## License
+
+[Apache-2.0](LICENSE). Copyright 2026 [@muddassirhq](https://github.com/muddassirhq). Typst is a trademark of Typst GmbH. PDFlare is an independent project and is not affiliated with Typst GmbH or Cloudflare, Inc.
