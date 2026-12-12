@@ -1,0 +1,39 @@
+// The Vercel front door with the real native compiler: the same key check and answers as the Worker.
+import { createHash } from "node:crypto";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { handle } from "../api/index.ts";
+
+const keys = JSON.stringify({ app: createHash("sha256").update("key-one").digest("hex") });
+const post = (body: unknown, key = "key-one") =>
+  handle(new Request("https://pdflare.example/v1/render", { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) }), keys);
+
+beforeAll(() => {
+  process.env.WORKSPACE = mkdtempSync(join(tmpdir(), "pdflare-"));
+  process.env.FONT_DIRS = join(__dirname, "../.fonts");
+});
+
+describe("Vercel front door", () => {
+  it("answers health without a key", async () => {
+    expect((await handle(new Request("https://pdflare.example/health"), keys)).status).toBe(200);
+  });
+
+  it("refuses a wrong key before compiling", async () => {
+    expect((await post({ main: "= Hi" }, "key-two")).status).toBe(401);
+  });
+
+  it("renders a PDF for a valid key", async () => {
+    const res = await post({ main: "= Hello\nYour first PDF." });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/pdf");
+    expect(new TextDecoder().decode(new Uint8Array(await res.arrayBuffer()).slice(0, 5))).toBe("%PDF-");
+  }, 60_000);
+
+  it("names a compile error with its diagnostics", async () => {
+    const res = await post({ main: "#let x = " });
+    expect(res.status).toBe(422);
+    expect((await res.json()).error).toBe("compile_failed");
+  }, 60_000);
+});

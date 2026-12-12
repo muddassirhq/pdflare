@@ -83,33 +83,41 @@ async function readBody(req: IncomingMessage): Promise<Buffer | null> {
   return Buffer.concat(chunks);
 }
 
-export function renderServer(renderer: Renderer): Server {
-  return createServer(async (req, res) => {
-    const json = (status: number, body: unknown) => {
-      res.writeHead(status, { "content-type": "application/json" });
-      res.end(JSON.stringify(body));
-    };
-    if (req.method === "GET" && (req.url === "/ping" || req.url === "/health")) return json(200, { ok: true });
-    if (req.method !== "POST" || req.url !== "/render") return json(404, { error: "not_found" });
-    const raw = await readBody(req);
-    if (!raw) return json(413, { error: "too_large", limit: LIMITS.body });
-    let body: unknown;
-    try {
-      body = JSON.parse(raw.toString("utf8"));
-    } catch {
-      return json(400, { error: "bad_request", message: "body is not JSON" });
-    }
-    const checked = checkRequest(body);
-    if (!checked.ok) return json(400, { error: "bad_request", message: checked.error });
-    const started = performance.now();
-    const out = await renderer.render(checked.request);
-    if ("timeout" in out) return json(504, { error: "timeout", limit: LIMITS.compile });
-    if (!out.ok) return json(422, { error: "compile_failed", diagnostics: out.diagnostics });
-    res.writeHead(200, {
+/** A checked and compiled answer to one render request body, for any HTTP front end. */
+export async function answer(renderer: Renderer, raw: Buffer | null): Promise<{ status: number; headers: Record<string, string>; body: string | Uint8Array }> {
+  const json = (status: number, body: unknown) => ({ status, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!raw) return json(413, { error: "too_large", limit: LIMITS.body });
+  let body: unknown;
+  try {
+    body = JSON.parse(raw.toString("utf8"));
+  } catch {
+    return json(400, { error: "bad_request", message: "body is not JSON" });
+  }
+  const checked = checkRequest(body);
+  if (!checked.ok) return json(400, { error: "bad_request", message: checked.error });
+  const started = performance.now();
+  const out = await renderer.render(checked.request);
+  if ("timeout" in out) return json(504, { error: "timeout", limit: LIMITS.compile });
+  if (!out.ok) return json(422, { error: "compile_failed", diagnostics: out.diagnostics });
+  return {
+    status: 200,
+    headers: {
       "content-type": checked.request.format === "svg" ? "image/svg+xml" : "application/pdf",
       "x-render-pages": String(out.pages),
       "x-render-ms": String(Math.round(performance.now() - started)),
-    });
-    res.end(out.bytes);
+    },
+    body: out.bytes,
+  };
+}
+
+export function renderServer(renderer: Renderer): Server {
+  return createServer(async (req, res) => {
+    const send = (r: { status: number; headers: Record<string, string>; body: string | Uint8Array }) => {
+      res.writeHead(r.status, r.headers);
+      res.end(r.body);
+    };
+    if (req.method === "GET" && (req.url === "/ping" || req.url === "/health")) return send({ status: 200, headers: { "content-type": "application/json" }, body: JSON.stringify({ ok: true }) });
+    if (req.method !== "POST" || req.url !== "/render") return send({ status: 404, headers: { "content-type": "application/json" }, body: JSON.stringify({ error: "not_found" }) });
+    send(await answer(renderer, await readBody(req)));
   });
 }

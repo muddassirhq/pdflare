@@ -11,13 +11,13 @@ importers:
       '@cloudflare/containers':
         specifier: 0.3.7
         version: 0.3.7
+      '@myriaddreamin/typst-ts-node-compiler':
+        specifier: 0.7.0
+        version: 0.7.0
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20260828.1
         version: 5.20261210.1
-      '@myriaddreamin/typst-ts-node-compiler':
-        specifier: 0.7.0
-        version: 0.7.0
       '@types/node':
         specifier: ^26.4.0
         version: 26.6.12

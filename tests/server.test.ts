@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Renderer, renderServer } from "../container/server.ts";
 
-const fonts = join(__dirname, "../../../packages/official/fonts");
+const fonts = join(__dirname, "../.fonts");
 let base = "";
 let close = async () => {};
 
