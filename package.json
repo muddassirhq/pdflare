@@ -1,5 +1,5 @@
 {
-  "name": "typst-render",
+  "name": "pdflare",
   "version": "0.1.0",
   "private": true,
   "description": "Typst to PDF and SVG over HTTP, for any client product: a Worker front door and a container compiler",
