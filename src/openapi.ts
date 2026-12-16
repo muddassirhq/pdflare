@@ -94,6 +94,7 @@ export const openApiDocument = {
           "401": { description: "Missing or invalid bearer key" },
           "413": { description: "Request body too large" },
           "415": { description: "Unsupported media type" },
+          "429": { description: "The app reached its monthly cap" },
           "422": { description: "Typst compilation failed", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "504": { description: "Compilation timed out" },
         },

@@ -48,6 +48,8 @@ export type Route =
   | { kind: "docs" }
   | { kind: "openapi" }
   | { kind: "render" }
+  | { kind: "admin" }
+  | { kind: "admin-api" }
   | { kind: "error"; response: Response };
 
 /** Decides what a request is before any key check or container wake-up. */
@@ -56,6 +58,8 @@ export function route(request: Request): Route {
   if (request.method === "GET" && (pathname === "/docs" || pathname === "/scalar")) return { kind: "docs" };
   if (request.method === "GET" && pathname === "/openapi.json") return { kind: "openapi" };
   if (request.method === "GET" && pathname === "/health") return { kind: "health" };
+  if (request.method === "GET" && pathname === "/admin") return { kind: "admin" };
+  if (pathname.startsWith("/admin/api/") || pathname === "/admin/api") return { kind: "admin-api" };
   if (request.method === "GET" && pathname === "/v1/fonts") return { kind: "fonts" };
   if (pathname === "/v1/render") {
     if (request.method !== "POST") return { kind: "error", response: json(405, { error: "method_not_allowed" }, { allow: "POST" }) };
