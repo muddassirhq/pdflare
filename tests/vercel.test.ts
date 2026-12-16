@@ -31,6 +31,16 @@ describe("Vercel front door", () => {
     expect((await spec.json()).openapi).toBe("3.1.0");
   });
 
+  it("serves the product page at / without a key, and no admin link on it", async () => {
+    const home = await handle(new Request("https://pdflare.example/"), keys);
+    expect(home.status).toBe(200);
+    expect(home.headers.get("content-type")).toContain("text/html");
+    const html = await home.text();
+    expect(html).toContain("<h1>");
+    expect(html).toContain('href="/docs"');
+    expect(html).not.toContain("/admin");
+  });
+
   it("refuses a wrong key before compiling", async () => {
     expect((await post({ main: "= Hi" }, "key-two")).status).toBe(401);
   });
