@@ -60,7 +60,7 @@ const REPO = "https://github.com/muddassirhq/pdflare";
 const LANDING_CSS = `
   .hero { padding-top: 72px; padding-bottom: 56px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
   .eyebrow { display: inline-block; font: 500 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ember); margin-bottom: 22px; }
-  h1 { font: 400 clamp(40px, 6vw, 64px)/1.04 var(--serif); letter-spacing: -.02em; margin: 0 0 22px; }
+  h1 { font: 400 clamp(40px, 6vw, 58px)/1.04 var(--serif); letter-spacing: -.02em; margin: 0 0 22px; }
   h1 em { font-style: italic; color: var(--ember); }
   .lede { font-size: 18px; color: var(--soft); max-width: 30em; margin: 0 0 32px; }
   .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -114,6 +114,7 @@ const LANDING_CSS = `
     .grid, .steps { grid-template-columns: 1fr; }
     .nav .hide { display: none; }
   }
+  @media (max-width: 480px) { h1 br { display: none; } }
 `;
 
 export const LANDING_HTML = page(
@@ -128,7 +129,7 @@ export const LANDING_HTML = page(
   <div class="wrap hero">
     <div>
       <span class="eyebrow">Open-source PDF rendering</span>
-      <h1>Documents, <em>beautifully</em> set. From one API call.</h1>
+      <h1>Documents, <em>beautifully</em> set.<br />From one API call.</h1>
       <p class="lede">Send a Typst template and its data over HTTP and get a pixel-perfect PDF back. PDFlare runs on Cloudflare Workers or Vercel, sleeps when idle and has no servers to look after.</p>
       <div class="ctas">
         <a class="btn primary" href="/docs">Read the API</a>
@@ -166,7 +167,7 @@ export const LANDING_HTML = page(
   <section>
     <div class="wrap">
       <h2>Your first PDF in one request.</h2>
-      <p class="sub">Data and images travel with the request. Templates read them as files. Fonts like Geist, IBM Plex Sans and Noto Sans Arabic are built in.</p>
+      <p class="sub">Data and images travel with the request. Templates read them as files. Fonts like Ibarra Real Nova, Geist and Noto Sans Arabic are built in.</p>
       <div class="code">
         <div class="tabs"><span class="on">curl</span></div>
 <pre><span class="k">curl</span> -X POST https://your-deployment/v1/render \\
