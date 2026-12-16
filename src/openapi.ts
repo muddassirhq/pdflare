@@ -74,7 +74,7 @@ export const openApiDocument = {
         summary: "List available fonts",
         security: [{ bearerAuth: [] }],
         responses: {
-          "200": { description: "Font families and weights", content: { "application/json": { schema: { type: "object", properties: { fonts: { type: "array", items: { type: "object", properties: { family: { type: "string" }, weights: { type: "array", items: { type: "integer" } } } } } } } } } },
+          "200": { description: "Font families, weights and styles", content: { "application/json": { schema: { type: "object", properties: { fonts: { type: "array", items: { type: "object", properties: { family: { type: "string" }, weights: { type: "array", items: { type: "integer" } }, styles: { type: "array", items: { type: "string", enum: ["normal", "italic"] } } } } } } } } } },
           "401": { description: "Missing or invalid bearer key" },
         },
       },

@@ -36,10 +36,15 @@ export const json = (status: number, body: unknown, headers: Record<string, stri
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 
 /** The families the container's fonts provide, for callers choosing a font. */
-export function fontFamilies(): { family: string; weights: number[] }[] {
-  const by = new Map<string, number[]>();
-  for (const f of manifest.fonts) by.set(f.family, [...(by.get(f.family) ?? []), f.weight]);
-  return [...by].map(([family, weights]) => ({ family, weights }));
+export function fontFamilies(): { family: string; weights: number[]; styles: string[] }[] {
+  const by = new Map<string, { weights: Set<number>; styles: Set<string> }>();
+  for (const f of manifest.fonts as { family: string; weight: number; style?: string }[]) {
+    const e = by.get(f.family) ?? { weights: new Set(), styles: new Set() };
+    e.weights.add(f.weight);
+    e.styles.add(f.style ?? "normal");
+    by.set(f.family, e);
+  }
+  return [...by].map(([family, e]) => ({ family, weights: [...e.weights], styles: [...e.styles] }));
 }
 
 export type Route =

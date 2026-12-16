@@ -9,7 +9,7 @@ export const BRAND_CSS = `
     color-scheme: light dark;
     --paper: #faf8f4; --sheet: #ffffff; --ink: #1b1a18; --soft: #5e5a53; --faint: #8f8a80;
     --line: #e6e1d8; --ember: #d9480f; --ember-soft: #fbe9df; --code: #f3f0ea;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
+    --serif: "Ibarra Real Nova", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
@@ -44,6 +44,9 @@ export function page(title: string, description: string, body: string, extraCss 
 <meta property="og:description" content="${description}" />
 <meta name="theme-color" content="#faf8f4" />
 <link rel="icon" href="${FAVICON}" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
 <style>${BRAND_CSS}${extraCss}</style>
 </head>
 <body>
