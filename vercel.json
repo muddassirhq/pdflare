@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/fetch-fonts.ts .fonts",
+  "buildCommand": "node scripts/fetch-fonts.ts .fonts && mkdir -p public",
+  "outputDirectory": "public",
   "functions": { "api/index.ts": { "includeFiles": "{.fonts/**,container/**}", "maxDuration": 30, "memory": 1024 } },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
