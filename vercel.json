@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "node scripts/fetch-fonts.ts .fonts && mkdir -p public && echo 'User-agent: *' > public/robots.txt && echo 'Disallow: /' >> public/robots.txt",
   "outputDirectory": "public",
-  "functions": { "api/index.ts": { "includeFiles": "{.fonts/**,container/**}", "maxDuration": 30, "memory": 1024 } },
+  "functions": { "api/index.ts": { "includeFiles": "{.fonts/**,container/**,src/**,fonts.json}", "maxDuration": 30, "memory": 1024 } },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
