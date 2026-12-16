@@ -130,7 +130,10 @@ const ADMIN_CSS = `
   form, .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   #newName { flex: 1 1 220px; }
   .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 12px 0; }
-  .card .row + .row { margin-top: 14px; }
+  .card > * + * { margin-top: 14px; }
+  .card .btn { height: 36px; padding: 0 14px; font-size: 13.5px; }
+  .card .bar-track { margin-top: 12px; }
+  .spacer { flex: 1; }
   .name { font: 600 16px/1.3 var(--sans); flex: 1 1 160px; }
   .pill { display: inline-block; font: 500 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--code); color: var(--faint); margin-left: 8px; vertical-align: 2px; }
   .muted { color: var(--soft); font-size: 13.5px; }
@@ -140,7 +143,8 @@ const ADMIN_CSS = `
   .off { opacity: .6; }
   .key { font: 13px/1.5 var(--mono); word-break: break-all; background: var(--ember-soft); border: 1px solid var(--line); padding: 12px; border-radius: 10px; margin: 10px 0; }
   .days { font: 12.5px/1.7 var(--mono); color: var(--soft); margin-top: 12px; }
-  input[type=number] { width: 130px; }
+  input[type=number] { width: 110px; }
+  #newLimit { width: 150px; }
   #msg { min-height: 1.4em; color: var(--ember); font-size: 14px; }
   .login { max-width: 420px; }
   .login input { flex: 1 1 220px; }
@@ -210,6 +214,7 @@ async function load() {
       el("div", { className: "row" },
         el("span", { className: "muted", textContent: "Monthly cap" }), limit,
         act("Save cap", () => api("apps/" + a.name, "PATCH", { monthlyLimit: Number(limit.value || 0) })),
+        el("span", { className: "spacer" }),
         act(a.active ? "Pause" : "Resume", () => api("apps/" + a.name, "PATCH", { active: !a.active })),
         el("button", { className: "btn", textContent: "New key", onclick: () => confirm("Replace the key for " + a.name + "? The old key stops working.") && api("apps/" + a.name + "/key", "POST").then((r) => { showKey(a.name, r.key); load(); }).catch((e) => say(e.message)) }),
         el("button", { className: "btn", textContent: "Usage", onclick: async () => { if (!days.hidden) return (days.hidden = true); const u = await api("apps/" + a.name + "/usage"); days.textContent = Object.keys(u.days).sort().map((d) => d.slice(8) + ": " + u.days[d]).join("  ·  ") || "No renders this month."; days.hidden = false; } }),

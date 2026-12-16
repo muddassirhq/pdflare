@@ -55,7 +55,7 @@ ${body}
 const REPO = "https://github.com/muddassirhq/pdflare";
 
 const LANDING_CSS = `
-  .hero { padding: 72px 0 56px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  .hero { padding-top: 72px; padding-bottom: 56px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
   .eyebrow { display: inline-block; font: 500 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ember); margin-bottom: 22px; }
   h1 { font: 400 clamp(40px, 6vw, 64px)/1.04 var(--serif); letter-spacing: -.02em; margin: 0 0 22px; }
   h1 em { font-style: italic; color: var(--ember); }
@@ -97,7 +97,7 @@ const LANDING_CSS = `
   .steps h3 { font: 600 15px var(--sans); margin: 0 0 6px; }
   .steps p { margin: 0; color: var(--soft); font-size: 14.5px; }
 
-  .close { text-align: center; padding: 80px 0; }
+  .close { text-align: center; padding-top: 80px; padding-bottom: 80px; }
   .close h2 { font-size: 40px; margin-bottom: 14px; }
   .close .ctas { justify-content: center; }
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--faint); }
@@ -107,6 +107,7 @@ const LANDING_CSS = `
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 48px; }
+    .sheet { transform: none; }
     .grid, .steps { grid-template-columns: 1fr; }
     .nav .hide { display: none; }
   }
