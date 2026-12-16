@@ -93,7 +93,7 @@ Answers:
 | 422 | `{ "error": "compile_failed", "diagnostics": [{ "message", "path", "range", "severity" }] }` |
 | 504 | The compile ran over 20 s and was stopped |
 
-`GET /v1/fonts` lists the font families and weights the service holds (from `fonts.json`). Templates cannot import Typst packages: send their files in `files`.
+`GET /v1/fonts` lists the font families, weights and styles the service holds (from `fonts.json`). Templates cannot import Typst packages: send their files in `files`.
 
 ## API keys
 

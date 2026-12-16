@@ -52,6 +52,42 @@
       "sha256": "5c1b7b77c2d6132460f03b60c175adc80da1ebd0b418c785135b1aed27a28b30"
     },
     {
+      "file": "IbarraRealNova-400.ttf",
+      "family": "Ibarra Real Nova",
+      "weight": 400,
+      "url": "https://fonts.gstatic.com/s/ibarrarealnova/v30/sZlSdQiA-DBIDCcaWtQzL4BZHoiDundw4ATyjed3EXdg5PDqXzs.ttf",
+      "sha256": "c6d2afa615a01668e4acdc3c7420595be24ad9d185e0dec3f0bdf7d1a9bc267d"
+    },
+    {
+      "file": "IbarraRealNova-500.ttf",
+      "family": "Ibarra Real Nova",
+      "weight": 500,
+      "url": "https://fonts.gstatic.com/s/ibarrarealnova/v30/sZlSdQiA-DBIDCcaWtQzL4BZHoiDundw4ATyjed3EXdS5PDqXzs.ttf",
+      "sha256": "0997609555e1abca8536b1cce8677c5a4781d77bbd5faa0f8a70d198c48dfa60"
+    },
+    {
+      "file": "IbarraRealNova-600.ttf",
+      "family": "Ibarra Real Nova",
+      "weight": 600,
+      "url": "https://fonts.gstatic.com/s/ibarrarealnova/v30/sZlSdQiA-DBIDCcaWtQzL4BZHoiDundw4ATyjed3EXe-4_DqXzs.ttf",
+      "sha256": "2900cfcb58c6dd5242d64e688a9c2c2f674937939ca565c0a562e617f85c6e17"
+    },
+    {
+      "file": "IbarraRealNova-700.ttf",
+      "family": "Ibarra Real Nova",
+      "weight": 700,
+      "url": "https://fonts.gstatic.com/s/ibarrarealnova/v30/sZlSdQiA-DBIDCcaWtQzL4BZHoiDundw4ATyjed3EXeH4_DqXzs.ttf",
+      "sha256": "0e63b2a3fcad47a6e7600545db04f74819052cc845967f20d6e2faeea367ddc6"
+    },
+    {
+      "file": "IbarraRealNova-400-italic.ttf",
+      "family": "Ibarra Real Nova",
+      "weight": 400,
+      "style": "italic",
+      "url": "https://fonts.gstatic.com/s/ibarrarealnova/v30/sZlsdQiA-DBIDCcaWtQzL4BZHoiDkH5CH9yb5n3ZFmKopyiubzx7WQ.ttf",
+      "sha256": "5fb5e92ab565f2f68c977664565a0482f009f52dc54fe871bcb1e23cfa050d72"
+    },
+    {
       "file": "IBMPlexSans-400.ttf",
       "family": "IBM Plex Sans",
       "weight": 400,
