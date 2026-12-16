@@ -18,4 +18,6 @@
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RenderContainer"] }],
 	"observability": { "logs": { "enabled": true } }
 	// Secret, set with `wrangler secret put RENDER_KEYS`: {"<client>": "<sha256 hex of its key>"}.
+	// Optional admin API: `wrangler secret put ADMIN_PASSWORD`, and a D1 database bound as DB, e.g.
+	// "d1_databases": [{ "binding": "DB", "database_name": "pdflare", "database_id": "<id>", "migrations_dir": "migrations" }]
 }

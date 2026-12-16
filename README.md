@@ -106,6 +106,39 @@ Answers:
 - **Cloudflare:** `npx wrangler secret put RENDER_KEYS`, or the Worker's Settings, Variables and Secrets.
 - **Vercel:** Project Settings, Environment Variables.
 
+`RENDER_KEYS` is optional once the admin API is on: apps added there get their own keys.
+
+## Admin API
+
+Optional. Manage apps without editing `RENDER_KEYS`: add an app and get its key once, pause it, set a monthly cap, replace its key, see renders per day. Turned on by an admin password and a database.
+
+| Setting | Cloudflare | Vercel |
+|---|---|---|
+| Admin password | `npx wrangler secret put ADMIN_PASSWORD` | Environment variable `ADMIN_PASSWORD` |
+| Database | D1 bound as `DB`, tables from `migrations/0001_apps.sql` | Storage, Upstash Redis, connected to the project |
+| Hide the page, keep the API | `ADMIN_UI=off` | `ADMIN_UI=off` |
+
+Cloudflare D1 setup:
+
+```sh
+npx wrangler d1 create pdflare
+# add the printed binding to wrangler.jsonc as "DB"
+npx wrangler d1 migrations apply pdflare --remote
+```
+
+The page at `/admin` uses the same API any other UI can call, with `Authorization: Bearer <ADMIN_PASSWORD>`:
+
+| Request | Does |
+|---|---|
+| `GET /admin/api/apps` | Lists apps with this month's renders |
+| `POST /admin/api/apps` `{"name","monthlyLimit"}` | Adds an app, returns its key once |
+| `PATCH /admin/api/apps/{name}` `{"active","monthlyLimit"}` | Pauses, resumes or changes the cap (0 = no cap) |
+| `POST /admin/api/apps/{name}/key` | Replaces the key, returns the new one once |
+| `GET /admin/api/apps/{name}/usage?month=YYYY-MM` | Renders per day |
+| `DELETE /admin/api/apps/{name}` | Removes the app and its usage |
+
+Only successful renders are counted. An app at its cap gets `429 limit_reached` until the next month (UTC).
+
 ## Deployment
 
 ### Cloudflare Workers
@@ -138,7 +171,7 @@ Click **Deploy with Vercel** above, or import the repository in the Vercel dashb
 | Cloudflare | Worker (`src/worker.ts`) checks the key and the request | Cloudflare Container (`container/`, `Dockerfile`) |
 | Vercel | Function (`api/index.ts`) with the same checks | In the same function |
 
-Both use the same key check (`src/gate.ts`), request rules (`container/protocol.ts`) and compiler (`container/compile.ts`).
+Both use the same key check (`src/gate.ts`, `src/apps.ts`), admin API (`src/admin.ts`), product page (`src/site.ts`), request rules (`container/protocol.ts`) and compiler (`container/compile.ts`).
 
 ## Development
 
