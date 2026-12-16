@@ -43,6 +43,7 @@ export function fontFamilies(): { family: string; weights: number[] }[] {
 }
 
 export type Route =
+  | { kind: "home" }
   | { kind: "health" }
   | { kind: "fonts" }
   | { kind: "docs" }
@@ -55,6 +56,7 @@ export type Route =
 /** Decides what a request is before any key check or container wake-up. */
 export function route(request: Request): Route {
   const { pathname } = new URL(request.url);
+  if (request.method === "GET" && pathname === "/") return { kind: "home" };
   if (request.method === "GET" && (pathname === "/docs" || pathname === "/scalar")) return { kind: "docs" };
   if (request.method === "GET" && pathname === "/openapi.json") return { kind: "openapi" };
   if (request.method === "GET" && pathname === "/health") return { kind: "health" };

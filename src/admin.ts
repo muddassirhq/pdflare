@@ -3,6 +3,7 @@
 
 import { bearer, newKey, sha256Hex, thisMonth, total, type App, type Store } from "./apps.ts";
 import { json } from "./gate.ts";
+import { MARK, page } from "./site.ts";
 
 export interface AdminConfig {
   password?: string;
@@ -116,50 +117,62 @@ export async function adminApi(request: Request, config: AdminConfig, now = new 
   return json(404, { error: "not_found" });
 }
 
-const ADMIN_HTML = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex" />
-<title>PDFlare admin</title>
-<style>
-  :root { color-scheme: light dark; --b: #8884; --a: #e8590c; }
-  * { box-sizing: border-box; }
-  body { font: 15px/1.45 system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 16px; }
-  h1 { font-size: 20px; margin: 0 0 12px; }
-  input, button { font: inherit; padding: 8px 10px; border: 1px solid var(--b); border-radius: 8px; background: transparent; color: inherit; }
-  button { cursor: pointer; }
-  button.main { background: var(--a); border-color: var(--a); color: #fff; }
-  form, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .card { border: 1px solid var(--b); border-radius: 12px; padding: 12px; margin: 10px 0; }
-  .name { font-weight: 600; flex: 1 1 140px; }
-  .muted { opacity: .7; font-size: 13px; }
-  .off { opacity: .55; }
-  .key { font-family: ui-monospace, monospace; word-break: break-all; background: #8882; padding: 8px; border-radius: 8px; }
-  .days { font-size: 13px; margin-top: 8px; }
-  input[type=number] { width: 110px; }
-  #msg { min-height: 1.4em; }
-</style>
-</head>
-<body>
-<h1>PDFlare admin</h1>
-<section id="login">
-  <form id="loginForm"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" required /><button class="main">Sign in</button></form>
+const ADMIN_CSS = `
+  .wrap { max-width: 760px; }
+  main { padding-bottom: 48px; }
+  h1 { font: 400 34px/1.1 var(--serif); letter-spacing: -.01em; margin: 24px 0 6px; }
+  .lede { color: var(--soft); margin: 0 0 24px; }
+  input { font: inherit; height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); min-width: 0; }
+  input:focus { outline: 2px solid var(--ember); outline-offset: -1px; border-color: transparent; }
+  .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+  .btn.primary { height: 44px; }
+  .btn.danger:hover { color: var(--ember); border-color: var(--ember); }
+  form, .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #newName { flex: 1 1 220px; }
+  .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 12px 0; }
+  .card .row + .row { margin-top: 14px; }
+  .name { font: 600 16px/1.3 var(--sans); flex: 1 1 160px; }
+  .pill { display: inline-block; font: 500 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--code); color: var(--faint); margin-left: 8px; vertical-align: 2px; }
+  .muted { color: var(--soft); font-size: 13.5px; }
+  .used { font: 500 13px var(--mono); color: var(--soft); }
+  .bar-track { height: 4px; border-radius: 4px; background: var(--code); margin-top: 12px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--ember); }
+  .off { opacity: .6; }
+  .key { font: 13px/1.5 var(--mono); word-break: break-all; background: var(--ember-soft); border: 1px solid var(--line); padding: 12px; border-radius: 10px; margin: 10px 0; }
+  .days { font: 12.5px/1.7 var(--mono); color: var(--soft); margin-top: 12px; }
+  input[type=number] { width: 130px; }
+  #msg { min-height: 1.4em; color: var(--ember); font-size: 14px; }
+  .login { max-width: 420px; }
+  .login input { flex: 1 1 220px; }
+`;
+
+const ADMIN_HTML = page(
+  "PDFlare admin",
+  "Manage the apps that use this PDFlare service.",
+  `<header class="wrap bar">
+  <a class="brand" href="/">${MARK}PDFlare</a>
+  <nav class="nav"><a href="/docs">API</a><button id="signOut" class="btn" hidden>Sign out</button></nav>
+</header>
+<main class="wrap">
+<h1>Admin</h1>
+<p class="lede">Apps, keys, caps and usage for this service.</p>
+<p id="msg"></p>
+<section id="login" class="login">
+  <form id="loginForm"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" required /><button class="btn primary">Sign in</button></form>
 </section>
 <section id="app" hidden>
   <div class="card">
     <form id="addForm">
       <input id="newName" placeholder="App name, e.g. virtualcfo" required pattern="[a-z0-9][a-z0-9-]{0,39}" />
-      <input id="newLimit" type="number" min="0" step="1" placeholder="Monthly cap (0 = none)" />
-      <button class="main">Add app</button>
+      <input id="newLimit" type="number" min="0" step="1" placeholder="Monthly cap" />
+      <button class="btn primary">Add app</button>
     </form>
+    <p class="muted">A cap of 0 or empty means no cap.</p>
     <div id="newKey" hidden></div>
   </div>
-  <p id="msg" class="muted"></p>
   <div id="list"></div>
-  <p><button id="signOut">Sign out</button></p>
 </section>
+</main>
 <script>
 const $ = (id) => document.getElementById(id);
 let pw = sessionStorage.getItem("pdflare-admin") || "";
@@ -177,7 +190,7 @@ function showKey(name, key) {
   box.innerHTML = "";
   const p = document.createElement("p"); p.textContent = "Key for " + name + ". Copy it now, it is shown only once:";
   const k = document.createElement("div"); k.className = "key"; k.textContent = key;
-  const c = document.createElement("button"); c.textContent = "Copy key"; c.onclick = () => navigator.clipboard.writeText(key).then(() => (c.textContent = "Copied"));
+  const c = document.createElement("button"); c.className = "btn primary"; c.textContent = "Copy key"; c.onclick = () => navigator.clipboard.writeText(key).then(() => (c.textContent = "Copied"));
   box.append(p, k, c);
 }
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
@@ -188,25 +201,26 @@ async function load() {
   for (const a of apps) {
     const limit = el("input", { type: "number", min: 0, step: 1, value: a.monthlyLimit });
     const days = el("div", { className: "days", hidden: true });
-    const act = (label, fn) => el("button", { textContent: label, onclick: () => fn().then(load).catch((e) => say(e.message)) });
+    const act = (label, fn) => el("button", { className: "btn", textContent: label, onclick: () => fn().then(load).catch((e) => say(e.message)) });
     const card = el("div", { className: "card" + (a.active ? "" : " off") },
       el("div", { className: "row" },
-        el("span", { className: "name", textContent: a.name + (a.active ? "" : " (paused)") }),
-        el("span", { className: "muted", textContent: a.used + (a.monthlyLimit ? " / " + a.monthlyLimit : "") + " renders in " + month })),
+        el("span", { className: "name", textContent: a.name }, ...(a.active ? [] : [el("span", { className: "pill", textContent: "Paused" })])),
+        el("span", { className: "used", textContent: a.used + (a.monthlyLimit ? " / " + a.monthlyLimit : "") + " renders in " + month })),
+      ...(a.monthlyLimit ? [el("div", { className: "bar-track" }, el("div", { className: "bar-fill", style: "width:" + Math.min(100, (a.used / a.monthlyLimit) * 100) + "%" }))] : []),
       el("div", { className: "row" },
-        el("span", { className: "muted", textContent: "Cap" }), limit,
+        el("span", { className: "muted", textContent: "Monthly cap" }), limit,
         act("Save cap", () => api("apps/" + a.name, "PATCH", { monthlyLimit: Number(limit.value || 0) })),
         act(a.active ? "Pause" : "Resume", () => api("apps/" + a.name, "PATCH", { active: !a.active })),
-        el("button", { textContent: "New key", onclick: () => confirm("Replace the key for " + a.name + "? The old key stops working.") && api("apps/" + a.name + "/key", "POST").then((r) => { showKey(a.name, r.key); load(); }).catch((e) => say(e.message)) }),
-        el("button", { textContent: "Usage", onclick: async () => { if (!days.hidden) return (days.hidden = true); const u = await api("apps/" + a.name + "/usage"); days.textContent = Object.keys(u.days).sort().map((d) => d.slice(8) + ": " + u.days[d]).join("  ·  ") || "No renders this month."; days.hidden = false; } }),
-        el("button", { textContent: "Delete", onclick: () => confirm("Delete " + a.name + " and its usage? Its key stops working.") && api("apps/" + a.name, "DELETE").then(load).catch((e) => say(e.message)) })),
+        el("button", { className: "btn", textContent: "New key", onclick: () => confirm("Replace the key for " + a.name + "? The old key stops working.") && api("apps/" + a.name + "/key", "POST").then((r) => { showKey(a.name, r.key); load(); }).catch((e) => say(e.message)) }),
+        el("button", { className: "btn", textContent: "Usage", onclick: async () => { if (!days.hidden) return (days.hidden = true); const u = await api("apps/" + a.name + "/usage"); days.textContent = Object.keys(u.days).sort().map((d) => d.slice(8) + ": " + u.days[d]).join("  ·  ") || "No renders this month."; days.hidden = false; } }),
+        el("button", { className: "btn danger", textContent: "Delete", onclick: () => confirm("Delete " + a.name + " and its usage? Its key stops working.") && api("apps/" + a.name, "DELETE").then(load).catch((e) => say(e.message)) })),
       days);
     list.append(card);
   }
 }
-function signOut() { pw = ""; sessionStorage.removeItem("pdflare-admin"); $("app").hidden = true; $("login").hidden = false; }
+function signOut() { pw = ""; sessionStorage.removeItem("pdflare-admin"); $("app").hidden = true; $("login").hidden = false; $("signOut").hidden = true; }
 async function start() {
-  try { await load(); $("login").hidden = true; $("app").hidden = false; say(""); } catch (e) { say(e.message); }
+  try { await load(); $("login").hidden = true; $("app").hidden = false; $("signOut").hidden = false; say(""); } catch (e) { say(e.message); }
 }
 $("loginForm").onsubmit = (e) => { e.preventDefault(); pw = $("pw").value; sessionStorage.setItem("pdflare-admin", pw); start(); };
 $("addForm").onsubmit = (e) => {
@@ -217,6 +231,6 @@ $("addForm").onsubmit = (e) => {
 };
 $("signOut").onclick = signOut;
 if (pw) start();
-</script>
-</body>
-</html>`;
+</script>`,
+  ADMIN_CSS,
+);
