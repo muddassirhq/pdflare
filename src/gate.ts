@@ -42,11 +42,19 @@ export function fontFamilies(): { family: string; weights: number[] }[] {
   return [...by].map(([family, weights]) => ({ family, weights }));
 }
 
-export type Route = { kind: "health" } | { kind: "fonts" } | { kind: "render" } | { kind: "error"; response: Response };
+export type Route =
+  | { kind: "health" }
+  | { kind: "fonts" }
+  | { kind: "docs" }
+  | { kind: "openapi" }
+  | { kind: "render" }
+  | { kind: "error"; response: Response };
 
 /** Decides what a request is before any key check or container wake-up. */
 export function route(request: Request): Route {
   const { pathname } = new URL(request.url);
+  if (request.method === "GET" && (pathname === "/docs" || pathname === "/scalar")) return { kind: "docs" };
+  if (request.method === "GET" && pathname === "/openapi.json") return { kind: "openapi" };
   if (request.method === "GET" && pathname === "/health") return { kind: "health" };
   if (request.method === "GET" && pathname === "/v1/fonts") return { kind: "fonts" };
   if (pathname === "/v1/render") {

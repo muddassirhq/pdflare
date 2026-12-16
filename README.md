@@ -68,6 +68,9 @@ Values in `inputs` are read in Typst as `sys.inputs`. Binary files are sent as `
 
 Every call except `/health` sends `Authorization: Bearer <key>`.
 
+Interactive API documentation is available at `/docs`, powered by Scalar. The machine-readable OpenAPI document is
+available at `/openapi.json`.
+
 `POST /v1/render`, body JSON:
 
 | Field | Type | Meaning |

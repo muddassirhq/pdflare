@@ -34,6 +34,12 @@ describe("render front door", () => {
     expect(status(new Request("https://render.test/other"))).toBe(404);
   });
 
+  it("routes public Scalar documentation and the OpenAPI document", () => {
+    expect(route(new Request("https://render.test/docs")).kind).toBe("docs");
+    expect(route(new Request("https://render.test/scalar")).kind).toBe("docs");
+    expect(route(new Request("https://render.test/openapi.json")).kind).toBe("openapi");
+  });
+
   it("lists each font family once with its weights", () => {
     const geist = fontFamilies().find((f) => f.family === "Geist");
     expect(geist?.weights).toEqual([400, 500, 600, 700]);

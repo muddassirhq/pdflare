@@ -20,6 +20,17 @@ describe("Vercel front door", () => {
     expect((await handle(new Request("https://pdflare.example/health"), keys)).status).toBe(200);
   });
 
+  it("serves Scalar docs and the OpenAPI document without a key", async () => {
+    const docs = await handle(new Request("https://pdflare.example/docs"), keys);
+    expect(docs.status).toBe(200);
+    expect(docs.headers.get("content-type")).toContain("text/html");
+    expect(await docs.text()).toContain("@scalar/api-reference");
+
+    const spec = await handle(new Request("https://pdflare.example/openapi.json"), keys);
+    expect(spec.status).toBe(200);
+    expect((await spec.json()).openapi).toBe("3.1.0");
+  });
+
   it("refuses a wrong key before compiling", async () => {
     expect((await post({ main: "= Hi" }, "key-two")).status).toBe(401);
   });

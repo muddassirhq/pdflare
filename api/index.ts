@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { answer, Renderer } from "../container/server.ts";
 import { LIMITS } from "../container/protocol.ts";
 import { authenticate, fontFamilies, json, route } from "../src/gate.ts";
+import { openApiDocument, scalarHtml } from "../src/openapi.ts";
 
 let renderer: Promise<Renderer> | null = null;
 
@@ -25,6 +26,8 @@ export async function handle(request: Request, keys = process.env.RENDER_KEYS): 
   const r = route(request);
   if (r.kind === "error") return r.response;
   if (r.kind === "health") return json(200, { ok: true });
+  if (r.kind === "openapi") return json(200, openApiDocument);
+  if (r.kind === "docs") return new Response(scalarHtml("/openapi.json"), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   if (!(await authenticate(request.headers.get("authorization"), keys))) return json(401, { error: "unauthorized" }, { "www-authenticate": "Bearer" });
   if (r.kind === "fonts") return json(200, { fonts: fontFamilies() });
   const raw = Buffer.from(await request.arrayBuffer());
