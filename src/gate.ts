@@ -1,7 +1,7 @@
 // The front door's rules, kept apart from the container glue so they run in plain tests.
 
 import { LIMITS } from "../container/protocol.ts";
-import manifest from "../fonts.json";
+import manifest from "../fonts.json" with { type: "json" };
 
 export interface Caller {
   client: string;
