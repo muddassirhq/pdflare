@@ -8,6 +8,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - Vercel Functions deployment, with a Deploy with Vercel button.
 - Deploy to Cloudflare button.
+- Optional admin API and `/admin` page: apps, keys, monthly caps and usage, on D1 or Upstash Redis.
+- Product page at `/`.
+- Ibarra Real Nova in the built-in fonts, with its italic.
+- Custom fonts in TTF, OTF, TTC, WOFF or WOFF2: font links (cached), fonts sent in the request, and fonts uploaded per app.
 
 ## [0.1.0]
 

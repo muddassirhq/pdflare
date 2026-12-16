@@ -27,7 +27,7 @@ Most PDF services run a headless browser on a server you have to size, patch and
 - **Reproducible.** The same request and timestamp always give the same bytes.
 - **E-invoicing ready.** PDF/A-2b, A-3b, A-3u and A-4 output. PDF/A-3 can embed an XML invoice inside the PDF.
 - **Sandboxed.** No network at compile time, no package downloads, a 20 s limit per compile and an empty workspace per job.
-- **Fonts built in.** Fonts listed in `fonts.json` are fetched at build time and checked by SHA-256.
+- **Fonts built in, and your own.** Fonts listed in `fonts.json` are fetched at build time and checked by SHA-256. Apps can link more fonts or upload their own.
 
 ## Quick start
 
@@ -81,6 +81,7 @@ available at `/openapi.json`.
 | `format` | `pdf` or `svg` | Default `pdf` |
 | `pdf.standard` | string | `1.7`, `2.0`, `a-2b`, `a-3b`, `a-3u`, `a-4`. `a-3b` lets a template attach an XML invoice inside the PDF |
 | `pdf.timestamp` | integer | Creation time in seconds since 1970. The same request and timestamp give the same bytes |
+| `fonts` | array | More fonts for this render: `{ "url", "sha256"? }` or `{ "base64" }`. See [Custom fonts](#custom-fonts) |
 
 Answers:
 
@@ -89,11 +90,24 @@ Answers:
 | 200 | The PDF or SVG. `x-render-pages` and `x-render-ms` headers |
 | 400 | `{ "error": "bad_request", "message" }` |
 | 401 | Missing or wrong key |
-| 413 | Body over 10 MB |
+| 413 | Body over 10 MB, or fonts over their limits |
 | 422 | `{ "error": "compile_failed", "diagnostics": [{ "message", "path", "range", "severity" }] }` |
+| 502 | `{ "error": "font_fetch_failed", "message" }`: a font link did not answer with the file |
 | 504 | The compile ran over 20 s and was stopped |
 
 `GET /v1/fonts` lists the font families, weights and styles the service holds (from `fonts.json`). Templates cannot import Typst packages: send their files in `files`.
+
+### Custom fonts
+
+Any font in TTF, OTF, TTC, WOFF or WOFF2 can be used, three ways. WOFF and WOFF2 are unpacked before the compile.
+
+- **Link it.** `"fonts": [{ "url": "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400" }]`. A stylesheet link brings every font it names; a link to one font file can add `"sha256"` to pin its exact bytes. Links must be https on an allowed host: `fonts.googleapis.com`, `fonts.gstatic.com`, `fonts.bunny.net` and `cdn.jsdelivr.net` by default, or the comma-separated list in `FONT_HOSTS` (`off` turns links off). No redirects are followed. Each running instance fetches a link once and keeps it for a day.
+- **Send it.** `"fonts": [{ "base64": "<the font file>" }]`, within the 10 MB body.
+- **Upload it for an app.** Through the [admin API](#admin-api) or the Fonts button on `/admin`. Every render from that app can use it.
+
+Then name the family in the template: `#set text(font: "Lora")`. Up to 20 custom fonts per render, 8 MB per file and 24 MB together.
+
+The compiler still has no network: the front door (Worker or function) fetches the fonts and hands their bytes to the compiler.
 
 ## API keys
 
@@ -115,7 +129,7 @@ Optional. Manage apps without editing `RENDER_KEYS`: add an app and get its key 
 | Setting | Cloudflare | Vercel |
 |---|---|---|
 | Admin password | `npx wrangler secret put ADMIN_PASSWORD` | Environment variable `ADMIN_PASSWORD` |
-| Database | D1 bound as `DB`, tables from `migrations/0001_apps.sql` | Storage, Upstash Redis, connected to the project |
+| Database | D1 bound as `DB`, tables from `migrations/` | Storage, Upstash Redis, connected to the project |
 | Hide the page, keep the API | `ADMIN_UI=off` | `ADMIN_UI=off` |
 
 Cloudflare D1 setup:
@@ -135,7 +149,10 @@ The page at `/admin` uses the same API any other UI can call, with `Authorizatio
 | `PATCH /admin/api/apps/{name}` `{"active","monthlyLimit"}` | Pauses, resumes or changes the cap (0 = no cap) |
 | `POST /admin/api/apps/{name}/key` | Replaces the key, returns the new one once |
 | `GET /admin/api/apps/{name}/usage?month=YYYY-MM` | Renders per day |
-| `DELETE /admin/api/apps/{name}` | Removes the app and its usage |
+| `DELETE /admin/api/apps/{name}` | Removes the app, its usage and its fonts |
+| `GET /admin/api/apps/{name}/fonts` | Lists the app's uploaded fonts |
+| `PUT /admin/api/apps/{name}/fonts/{file}` | Uploads a font; the body is the file itself (TTF, OTF, TTC, WOFF or WOFF2, up to 1.9 MB) |
+| `DELETE /admin/api/apps/{name}/fonts/{file}` | Removes an uploaded font |
 
 Only successful renders are counted. An app at its cap gets `429 limit_reached` until the next month (UTC).
 
@@ -171,7 +188,7 @@ Click **Deploy with Vercel** above, or import the repository in the Vercel dashb
 | Cloudflare | Worker (`src/worker.ts`) checks the key and the request | Cloudflare Container (`container/`, `Dockerfile`) |
 | Vercel | Function (`api/index.ts`) with the same checks | In the same function |
 
-Both use the same key check (`src/gate.ts`, `src/apps.ts`), admin API (`src/admin.ts`), product page (`src/site.ts`), request rules (`container/protocol.ts`) and compiler (`container/compile.ts`).
+Both use the same key check (`src/gate.ts`, `src/apps.ts`), admin API (`src/admin.ts`), font links and uploads (`src/fonts.ts`), product page (`src/site.ts`), request rules (`container/protocol.ts`), font unpacking (`container/fonts.ts`) and compiler (`container/compile.ts`).
 
 ## Development
 
@@ -188,7 +205,6 @@ Requires Node.js 22.18 or newer.
 
 - Typed client SDKs for TypeScript and Python.
 - Image output (PNG).
-- Custom fonts per request.
 
 Ideas and votes are welcome in [Discussions](https://github.com/muddassirhq/pdflare/discussions).
 
