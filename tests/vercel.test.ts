@@ -48,3 +48,18 @@ describe("Vercel front door", () => {
     expect((await res.json()).error).toBe("compile_failed");
   }, 60_000);
 });
+
+describe("Vercel front door with the admin API", () => {
+  it("counts each render and stops an app at its monthly cap", async () => {
+    const { memoryStore } = await import("../src/store-memory.ts");
+    const store = memoryStore();
+    const admin = { password: "pw", store };
+    const created = await handle(new Request("https://pdflare.example/admin/api/apps", { method: "POST", headers: { authorization: "Bearer pw", "content-type": "application/json" }, body: JSON.stringify({ name: "capped", monthlyLimit: 1 }) }), undefined, admin);
+    const { key } = await created.json();
+    const render = () => handle(new Request("https://pdflare.example/v1/render", { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ main: "= Hi" }) }), undefined, admin);
+    expect((await render()).status).toBe(200);
+    const second = await render();
+    expect(second.status).toBe(429);
+    expect(await second.json()).toEqual({ error: "limit_reached", used: 1, limit: 1 });
+  }, 60_000);
+});
