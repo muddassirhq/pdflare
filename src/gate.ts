@@ -36,26 +36,37 @@ export const json = (status: number, body: unknown, headers: Record<string, stri
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 
 /** The families the container's fonts provide, for callers choosing a font. */
-export function fontFamilies(): { family: string; weights: number[] }[] {
-  const by = new Map<string, number[]>();
-  for (const f of manifest.fonts) by.set(f.family, [...(by.get(f.family) ?? []), f.weight]);
-  return [...by].map(([family, weights]) => ({ family, weights }));
+export function fontFamilies(): { family: string; weights: number[]; styles: string[] }[] {
+  const by = new Map<string, { weights: Set<number>; styles: Set<string> }>();
+  for (const f of manifest.fonts as { family: string; weight: number; style?: string }[]) {
+    const e = by.get(f.family) ?? { weights: new Set(), styles: new Set() };
+    e.weights.add(f.weight);
+    e.styles.add(f.style ?? "normal");
+    by.set(f.family, e);
+  }
+  return [...by].map(([family, e]) => ({ family, weights: [...e.weights], styles: [...e.styles] }));
 }
 
 export type Route =
+  | { kind: "home" }
   | { kind: "health" }
   | { kind: "fonts" }
   | { kind: "docs" }
   | { kind: "openapi" }
   | { kind: "render" }
+  | { kind: "admin" }
+  | { kind: "admin-api" }
   | { kind: "error"; response: Response };
 
 /** Decides what a request is before any key check or container wake-up. */
 export function route(request: Request): Route {
   const { pathname } = new URL(request.url);
+  if (request.method === "GET" && pathname === "/") return { kind: "home" };
   if (request.method === "GET" && (pathname === "/docs" || pathname === "/scalar")) return { kind: "docs" };
   if (request.method === "GET" && pathname === "/openapi.json") return { kind: "openapi" };
   if (request.method === "GET" && pathname === "/health") return { kind: "health" };
+  if (request.method === "GET" && pathname === "/admin") return { kind: "admin" };
+  if (pathname.startsWith("/admin/api/") || pathname === "/admin/api") return { kind: "admin-api" };
   if (request.method === "GET" && pathname === "/v1/fonts") return { kind: "fonts" };
   if (pathname === "/v1/render") {
     if (request.method !== "POST") return { kind: "error", response: json(405, { error: "method_not_allowed" }, { allow: "POST" }) };

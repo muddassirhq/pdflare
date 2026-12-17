@@ -36,7 +36,8 @@
   },
   "dependencies": {
     "@cloudflare/containers": "0.3.7",
-    "@myriaddreamin/typst-ts-node-compiler": "0.7.0"
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
+    "wawoff2": "2.0.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260828.1",

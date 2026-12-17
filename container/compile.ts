@@ -1,4 +1,5 @@
 // Runs in a worker thread: one Typst compiler, loaded once with the fonts, compiling one request at a time.
+// A render with custom fonts gets its own thread, since the compiler takes fonts only when it is created.
 // The server ends this thread when a compile runs too long, which is the only way to stop a Typst loop.
 
 import { join } from "node:path";
@@ -20,8 +21,9 @@ export interface Job {
 
 export type Outcome = { id: number; ok: true; bytes: Uint8Array; pages: number } | { id: number; ok: false; diagnostics: Diagnostic[] };
 
-const { workspace, fontDirs } = workerData as { workspace: string; fontDirs: string[] };
-const compiler = NodeCompiler.create({ workspace, fontArgs: [{ fontPaths: fontDirs }] });
+const { workspace, fontDirs, fontBlobs = [] } = workerData as { workspace: string; fontDirs: string[]; fontBlobs?: Uint8Array[] };
+// Memory fonts go first: the compiler refuses them after it has searched the font folders.
+const compiler = NodeCompiler.create({ workspace, fontArgs: [...(fontBlobs.length ? [{ fontBlobs: fontBlobs.map((b) => Buffer.from(b)) }] : []), { fontPaths: fontDirs }] });
 
 /** Paths in a diagnostic are shown as project paths, without the container's own folder. */
 function diagnostics(raw: unknown[]): Diagnostic[] {

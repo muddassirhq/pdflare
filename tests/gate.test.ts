@@ -43,6 +43,9 @@ describe("render front door", () => {
   it("lists each font family once with its weights", () => {
     const geist = fontFamilies().find((f) => f.family === "Geist");
     expect(geist?.weights).toEqual([400, 500, 600, 700]);
+    expect(geist?.styles).toEqual(["normal"]);
+    const ibarra = fontFamilies().find((f) => f.family === "Ibarra Real Nova");
+    expect(ibarra).toEqual({ family: "Ibarra Real Nova", weights: [400, 500, 600, 700], styles: ["normal", "italic"] });
     expect(new Set(fontFamilies().map((f) => f.family)).size).toBe(fontFamilies().length);
   });
 });

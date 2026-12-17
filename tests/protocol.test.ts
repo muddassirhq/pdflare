@@ -4,7 +4,7 @@ import { checkRequest, LIMITS, safePath } from "../container/protocol.ts";
 describe("render request", () => {
   it("fills the defaults", () => {
     const r = checkRequest({ main: "= Hello" });
-    expect(r).toEqual({ ok: true, request: { main: "= Hello", files: {}, inputs: {}, format: "pdf", pdf: { standard: undefined, timestamp: undefined } } });
+    expect(r).toEqual({ ok: true, request: { main: "= Hello", files: {}, inputs: {}, format: "pdf", pdf: { standard: undefined, timestamp: undefined }, fonts: [] } });
   });
 
   it("takes text and base64 files, inputs, svg and a PDF standard", () => {
@@ -24,6 +24,9 @@ describe("render request", () => {
     [{ main: "x", pdf: { timestamp: -1 } }, "pdf.timestamp"],
     [{ main: '#import "@preview/tablex:0.0.9": tablex' }, "imports a Typst package"],
     [{ main: "x", files: { "lib.typ": '#include "@local/x:1.0.0"' } }, "imports a Typst package"],
+    [{ main: "x", fonts: {} }, "fonts must be a list"],
+    [{ main: "x", fonts: [{ url: "https://fonts.gstatic.com/a.ttf" }] }, "must be { url } or { base64 }"],
+    [{ main: "x", fonts: Array.from({ length: LIMITS.fonts + 1 }, () => ({ base64: "AA==" })) }, `at most ${LIMITS.fonts} fonts`],
   ])("refuses %j", (body, message) => {
     const r = checkRequest(body);
     expect(r.ok).toBe(false);

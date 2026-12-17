@@ -40,6 +40,13 @@ describe("render container", () => {
     expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe("%PDF-");
   });
 
+  it("embeds Ibarra Real Nova in its upright, bold and italic styles", async () => {
+    const res = await render({ main: '#set text(font: "Ibarra Real Nova")\nInvoice *total* _due_', pdf: { timestamp: 1798761600 } });
+    expect(res.status).toBe(200);
+    const pdf = Buffer.from(await res.arrayBuffer()).toString("latin1");
+    for (const face of ["IbarraRealNova-Regular", "IbarraRealNova-Bold", "IbarraRealNova-Italic"]) expect(pdf).toContain(face);
+  });
+
   it("gives the same bytes for the same request and timestamp", async () => {
     const body = { main: "= Same", pdf: { timestamp: 1798761600 } };
     const a = new Uint8Array(await (await render(body)).arrayBuffer());

@@ -8,7 +8,7 @@ RUN npm ci --omit=dev --no-audit --no-fund
 COPY fonts.json scripts/fetch-fonts.ts ./
 RUN node fetch-fonts.ts /srv/fonts fonts.json && mkdir -p /srv/project
 
-COPY container/protocol.ts container/compile.ts container/server.ts container/main.ts ./
+COPY container/protocol.ts container/fonts.ts container/compile.ts container/server.ts container/main.ts ./
 
 ENV NODE_ENV=production PORT=8080 FONT_DIRS=/srv/fonts WORKSPACE=/srv/project
 USER node
