@@ -3,10 +3,11 @@
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { answer, Renderer } from "../container/server.ts";
+import { answerBody, Renderer } from "../container/server.ts";
 import { LIMITS } from "../container/protocol.ts";
 import { adminApi, adminPage, type AdminConfig } from "../src/admin.ts";
 import { capReached, identify, today } from "../src/apps.ts";
+import { fontHosts, resolveFonts } from "../src/fonts.ts";
 import { fontFamilies, json, route } from "../src/gate.ts";
 import { openApiDocument, scalarHtml } from "../src/openapi.ts";
 import { homePage } from "../src/site.ts";
@@ -43,7 +44,16 @@ export async function handle(request: Request, keys = process.env.RENDER_KEYS, a
   const cap = await capReached(admin.store, caller);
   if (cap) return json(429, { error: "limit_reached", ...cap });
   const raw = Buffer.from(await request.arrayBuffer());
-  const out = await answer(await compiler(), raw.length > LIMITS.body ? null : raw);
+  if (raw.length > LIMITS.body) return json(413, { error: "too_large", limit: LIMITS.body });
+  let body: unknown;
+  try {
+    body = JSON.parse(raw.toString("utf8"));
+  } catch {
+    return json(400, { error: "bad_request", message: "body is not JSON" });
+  }
+  const fonts = await resolveFonts(body, { app: caller.client, store: admin.store, hosts: fontHosts(process.env.FONT_HOSTS) });
+  if (!fonts.ok) return json(fonts.status, { error: fonts.error, message: fonts.message });
+  const out = await answerBody(await compiler(), fonts.body);
   if (out.status === 200) await admin.store?.bump(caller.client, today());
   return new Response(out.body as BodyInit, { status: out.status, headers: out.headers });
 }
