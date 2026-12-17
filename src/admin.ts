@@ -1,6 +1,7 @@
 // Admin API under /admin/api, and an optional page at /admin that uses it.
 // Off unless ADMIN_PASSWORD is set. Any other UI can call the same API with `Authorization: Bearer <ADMIN_PASSWORD>`.
 
+import { LIMITS } from "../container/protocol.ts";
 import { bearer, newKey, sha256Hex, thisMonth, total, type App, type Store } from "./apps.ts";
 import { json } from "./gate.ts";
 import { MARK, page } from "./site.ts";
@@ -13,6 +14,11 @@ export interface AdminConfig {
 }
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const FONT_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}\.(ttf|otf|ttc|woff2?)$/i;
+/** Bytes of one uploaded font: under D1's 2 MB row limit. WOFF2 keeps most fonts well below it. */
+export const FONT_UPLOAD = 1_900_000;
+/** TTF, true, OTTO, ttcf, wOFF, wOF2 */
+const FONT_MAGIC = new Set([0x00010000, 0x74727565, 0x4f54544f, 0x74746366, 0x774f4646, 0x774f4632]);
 
 async function sameSecret(given: string | null, expected: string): Promise<boolean> {
   if (!given) return false;
@@ -56,7 +62,7 @@ export async function adminApi(request: Request, config: AdminConfig, now = new 
   const method = request.method;
   const month = thisMonth(now);
 
-  if (parts[0] !== "apps" || parts.length > 3) return json(404, { error: "not_found" });
+  if (parts[0] !== "apps" || parts.length > 4) return json(404, { error: "not_found" });
 
   if (parts.length === 1) {
     if (method === "GET") return json(200, { month, apps: await Promise.all((await store.list()).map((a) => view(store, a, month))) });
@@ -101,6 +107,29 @@ export async function adminApi(request: Request, config: AdminConfig, now = new 
     return json(405, { error: "method_not_allowed" }, { allow: "GET, PATCH, DELETE" });
   }
 
+  if (parts[2] === "fonts") {
+    if (parts.length === 3) {
+      if (method === "GET") return json(200, { name: app.name, fonts: await store.fonts(app.name) });
+      return json(405, { error: "method_not_allowed" }, { allow: "GET" });
+    }
+    const file = parts[3];
+    if (method === "DELETE") {
+      await store.removeFont(app.name, file);
+      return new Response(null, { status: 204 });
+    }
+    if (method !== "PUT") return json(405, { error: "method_not_allowed" }, { allow: "PUT, DELETE" });
+    if (!FONT_FILE.test(file)) return json(400, { error: "invalid_file", message: "A file name ending in .ttf, .otf, .ttc, .woff or .woff2; letters, digits, dots, dashes and underscores." });
+    if (Number(request.headers.get("content-length") ?? 0) > FONT_UPLOAD) return json(413, { error: "too_large", limit: FONT_UPLOAD });
+    const data = new Uint8Array(await request.arrayBuffer());
+    if (data.length > FONT_UPLOAD) return json(413, { error: "too_large", limit: FONT_UPLOAD });
+    if (data.length < 12 || !FONT_MAGIC.has(new DataView(data.buffer).getUint32(0))) return json(400, { error: "invalid_font", message: "The body must be the font file itself: TTF, OTF, TTC, WOFF or WOFF2." });
+    const existing = await store.fonts(app.name);
+    if (!existing.some((f) => f.file === file) && existing.length >= LIMITS.fonts) return json(409, { error: "too_many_fonts", limit: LIMITS.fonts });
+    const font = { file, size: data.length, sha256: await sha256Hex(data), createdAt: now.toISOString() };
+    await store.putFont(app.name, font, data);
+    return json(201, { font });
+  }
+
   if (parts[2] === "key" && method === "POST") {
     const previous = app.keyHash;
     const key = newKey();
@@ -143,6 +172,8 @@ const ADMIN_CSS = `
   .off { opacity: .6; }
   .key { font: 13px/1.5 var(--mono); word-break: break-all; background: var(--ember-soft); border: 1px solid var(--line); padding: 12px; border-radius: 10px; margin: 10px 0; }
   .days { font: 12.5px/1.7 var(--mono); color: var(--soft); margin-top: 12px; }
+  .fonts { border-top: 1px solid var(--line); padding-top: 14px; }
+  .fonts > * + * { margin-top: 10px; }
   input[type=number] { width: 110px; }
   #newLimit { width: 150px; }
   #msg { min-height: 1.4em; color: var(--ember); font-size: 14px; }
@@ -205,6 +236,7 @@ async function load() {
   for (const a of apps) {
     const limit = el("input", { type: "number", min: 0, step: 1, value: a.monthlyLimit });
     const days = el("div", { className: "days", hidden: true });
+    const fonts = el("div", { className: "fonts", hidden: true });
     const act = (label, fn) => el("button", { className: "btn", textContent: label, onclick: () => fn().then(load).catch((e) => say(e.message)) });
     const card = el("div", { className: "card" + (a.active ? "" : " off") },
       el("div", { className: "row" },
@@ -218,10 +250,32 @@ async function load() {
         act(a.active ? "Pause" : "Resume", () => api("apps/" + a.name, "PATCH", { active: !a.active })),
         el("button", { className: "btn", textContent: "New key", onclick: () => confirm("Replace the key for " + a.name + "? The old key stops working.") && api("apps/" + a.name + "/key", "POST").then((r) => { showKey(a.name, r.key); load(); }).catch((e) => say(e.message)) }),
         el("button", { className: "btn", textContent: "Usage", onclick: async () => { if (!days.hidden) return (days.hidden = true); const u = await api("apps/" + a.name + "/usage"); days.textContent = Object.keys(u.days).sort().map((d) => d.slice(8) + ": " + u.days[d]).join("  ·  ") || "No renders this month."; days.hidden = false; } }),
+        el("button", { className: "btn", textContent: "Fonts", onclick: () => (fonts.hidden ? showFonts(a.name, fonts).catch((e) => say(e.message)) : (fonts.hidden = true)) }),
         el("button", { className: "btn danger", textContent: "Delete", onclick: () => confirm("Delete " + a.name + " and its usage? Its key stops working.") && api("apps/" + a.name, "DELETE").then(load).catch((e) => say(e.message)) })),
-      days);
+      days, fonts);
     list.append(card);
   }
+}
+async function showFonts(name, box) {
+  const { fonts } = await api("apps/" + name + "/fonts");
+  const pick = el("input", { type: "file", multiple: true, accept: ".ttf,.otf,.ttc,.woff,.woff2", hidden: true });
+  pick.onchange = async () => {
+    for (const f of pick.files) {
+      const res = await fetch("/admin/api/apps/" + name + "/fonts/" + encodeURIComponent(f.name), { method: "PUT", headers: { authorization: "Bearer " + pw }, body: f });
+      if (!res.ok) say(f.name + ": " + ((await res.json().catch(() => ({}))).message || res.status));
+    }
+    showFonts(name, box);
+  };
+  box.innerHTML = "";
+  box.append(
+    el("p", { className: "muted", textContent: "Fonts every render from " + name + " can use: TTF, OTF, TTC, WOFF or WOFF2, up to 1.9 MB each." }),
+    ...fonts.map((f) => el("div", { className: "row" },
+      el("span", { className: "used", textContent: f.file + "  ·  " + Math.round(f.size / 1024) + " KB" }),
+      el("span", { className: "spacer" }),
+      el("button", { className: "btn danger", textContent: "Remove", onclick: () => api("apps/" + name + "/fonts/" + encodeURIComponent(f.file), "DELETE").then(() => showFonts(name, box)).catch((e) => say(e.message)) }))),
+    pick,
+    el("button", { className: "btn", textContent: "Add fonts", onclick: () => pick.click() }));
+  box.hidden = false;
 }
 function signOut() { pw = ""; sessionStorage.removeItem("pdflare-admin"); $("app").hidden = true; $("login").hidden = false; $("signOut").hidden = true; }
 async function start() {

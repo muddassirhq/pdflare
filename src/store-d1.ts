@@ -1,6 +1,6 @@
-// Store on Cloudflare D1. Tables come from migrations/0001_apps.sql.
+// Store on Cloudflare D1. Tables come from migrations/ (0001_apps.sql, 0002_fonts.sql).
 
-import type { App, Store } from "./apps.ts";
+import type { App, AppFont, Store } from "./apps.ts";
 
 /** The part of D1's API this store uses. */
 export interface D1Statement {
@@ -45,6 +45,7 @@ export function d1Store(db: D1Like): Store {
     },
     async remove(name) {
       await db.prepare("DELETE FROM usage WHERE app = ?").bind(name).run();
+      await db.prepare("DELETE FROM fonts WHERE app = ?").bind(name).run();
       await db.prepare("DELETE FROM apps WHERE name = ?").bind(name).run();
     },
     async bump(name, day) {
@@ -53,6 +54,26 @@ export function d1Store(db: D1Like): Store {
     async usage(name, month) {
       const rows = (await db.prepare("SELECT day, count FROM usage WHERE app = ? AND day LIKE ?").bind(name, `${month}-%`).all<{ day: string; count: number }>()).results;
       return Object.fromEntries(rows.map((r) => [r.day, r.count]));
+    },
+    async fonts(name) {
+      const rows = (await db.prepare("SELECT file, size, sha256, created_at FROM fonts WHERE app = ? ORDER BY file").bind(name).all<{ file: string; size: number; sha256: string; created_at: string }>()).results;
+      return rows.map((r): AppFont => ({ file: r.file, size: r.size, sha256: r.sha256, createdAt: r.created_at }));
+    },
+    async fontData(name, file) {
+      const r = await db.prepare("SELECT data FROM fonts WHERE app = ? AND file = ?").bind(name, file).first<{ data: ArrayBuffer | number[] }>();
+      return r ? new Uint8Array(r.data) : null;
+    },
+    async putFont(name, font, data) {
+      await db
+        .prepare(
+          "INSERT INTO fonts (app, file, size, sha256, created_at, data) VALUES (?, ?, ?, ?, ?, ?) " +
+            "ON CONFLICT(app, file) DO UPDATE SET size = excluded.size, sha256 = excluded.sha256, created_at = excluded.created_at, data = excluded.data",
+        )
+        .bind(name, font.file, font.size, font.sha256, font.createdAt, data.slice().buffer)
+        .run();
+    },
+    async removeFont(name, file) {
+      await db.prepare("DELETE FROM fonts WHERE app = ? AND file = ?").bind(name, file).run();
     },
   };
 }

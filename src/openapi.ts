@@ -36,6 +36,22 @@ export const openApiDocument = {
               timestamp: { type: "integer", minimum: 0, description: "Whole seconds since 1970-01-01 UTC." },
             },
           },
+          fonts: {
+            type: "array",
+            maxItems: 20,
+            description:
+              "Fonts for this render besides the built-in ones: TTF, OTF, TTC, WOFF or WOFF2. A link must be https on an allowed host (FONT_HOSTS); a stylesheet link, such as a Google Fonts css2 link, brings every font it names. Links are fetched once and kept. The app's uploaded fonts are added too.",
+            items: {
+              oneOf: [
+                {
+                  type: "object",
+                  required: ["url"],
+                  properties: { url: { type: "string", format: "uri" }, sha256: { type: "string", pattern: "^[0-9a-f]{64}$", description: "Refuse the font unless its file has this SHA-256." } },
+                },
+                { type: "object", required: ["base64"], properties: { base64: { type: "string", description: "The font file itself." } } },
+              ],
+            },
+          },
         },
       },
       Error: {
@@ -96,6 +112,7 @@ export const openApiDocument = {
           "415": { description: "Unsupported media type" },
           "429": { description: "The app reached its monthly cap" },
           "422": { description: "Typst compilation failed", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "502": { description: "A font link could not be fetched", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "504": { description: "Compilation timed out" },
         },
       },

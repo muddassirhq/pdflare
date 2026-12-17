@@ -167,7 +167,7 @@ export const LANDING_HTML = page(
   <section>
     <div class="wrap">
       <h2>Your first PDF in one request.</h2>
-      <p class="sub">Data and images travel with the request. Templates read them as files. Fonts like Ibarra Real Nova, Geist and Noto Sans Arabic are built in.</p>
+      <p class="sub">Data and images travel with the request. Templates read them as files. Fonts like Ibarra Real Nova, Geist and Noto Sans Arabic are built in, and any other can be linked or uploaded.</p>
       <div class="code">
         <div class="tabs"><span class="on">curl</span></div>
 <pre><span class="k">curl</span> -X POST https://your-deployment/v1/render \\

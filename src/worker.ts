@@ -3,7 +3,9 @@
 
 import { Container, getRandom } from "@cloudflare/containers";
 import { adminApi, adminPage, type AdminConfig } from "./admin.ts";
+import { LIMITS } from "../container/protocol.ts";
 import { capReached, identify, today } from "./apps.ts";
+import { fontHosts, resolveFonts } from "./fonts.ts";
 import { fontFamilies, json, route } from "./gate.ts";
 import { openApiDocument, scalarHtml } from "./openapi.ts";
 import { homePage } from "./site.ts";
@@ -23,8 +25,10 @@ interface Env {
   ADMIN_PASSWORD?: string;
   /** "off" hides the /admin page and keeps the API. */
   ADMIN_UI?: string;
-  /** Apps and usage for the admin API (migrations/0001_apps.sql). */
+  /** Apps, usage and uploaded fonts for the admin API (migrations/). */
   DB?: D1Database;
+  /** Comma-separated hosts font links may use; "off" turns links off. */
+  FONT_HOSTS?: string;
 }
 
 /** Container instances requests are spread across. Matches max_instances in wrangler.jsonc. */
@@ -46,8 +50,20 @@ export default {
     if (r.kind === "fonts") return json(200, { fonts: fontFamilies() });
     const cap = await capReached(admin.store, caller);
     if (cap) return json(429, { error: "limit_reached", ...cap });
+    // The container has no network, so the Worker fetches font links and sends the fonts with the request.
+    if (Number(request.headers.get("content-length") ?? 0) > LIMITS.body) return json(413, { error: "too_large", limit: LIMITS.body });
+    const raw = await request.text();
+    if (raw.length > LIMITS.body) return json(413, { error: "too_large", limit: LIMITS.body });
+    let body: unknown;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return json(400, { error: "bad_request", message: "body is not JSON" });
+    }
+    const fonts = await resolveFonts(body, { app: caller.client, store: admin.store, hosts: fontHosts(env.FONT_HOSTS) });
+    if (!fonts.ok) return json(fonts.status, { error: fonts.error, message: fonts.message });
     const container = await getRandom(env.RENDER_CONTAINER, INSTANCES);
-    const forwarded = new Request("http://render/render", { method: "POST", headers: { "content-type": "application/json", "x-render-client": caller.client }, body: request.body });
+    const forwarded = new Request("http://render/render", { method: "POST", headers: { "content-type": "application/json", "x-render-client": caller.client }, body: fonts.body === body ? raw : JSON.stringify(fonts.body) });
     const res = await container.fetch(forwarded);
     if (res.status === 200 && admin.store) ctx.waitUntil(admin.store.bump(caller.client, today()));
     return res;
