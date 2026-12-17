@@ -52,6 +52,12 @@ describe("Vercel front door", () => {
     expect(new TextDecoder().decode(new Uint8Array(await res.arrayBuffer()).slice(0, 5))).toBe("%PDF-");
   }, 60_000);
 
+  it("refuses a font link off the allowed hosts before fetching it", async () => {
+    const res = await post({ main: "= Hi", fonts: [{ url: "https://evil.example/font.ttf" }] });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("font_host_not_allowed");
+  });
+
   it("names a compile error with its diagnostics", async () => {
     const res = await post({ main: "#let x = " });
     expect(res.status).toBe(422);

@@ -8,6 +8,10 @@ import { memoryStore } from "../src/store-memory.ts";
 import { upstashStore } from "../src/store-upstash.ts";
 
 const PASSWORD = "admin-secret";
+const upload = (store: Store, path: string, data: Uint8Array, method = "PUT") =>
+  adminApi(new Request(`https://pdflare.example/admin/api/${path}`, { method, headers: { authorization: `Bearer ${PASSWORD}` }, body: data }), { password: PASSWORD, store });
+const fontBytes = readFileSync(new URL("../.fonts/IBMPlexSans-400.ttf", import.meta.url));
+
 const call = (store: Store | null, path: string, method = "GET", body?: unknown, password = PASSWORD) =>
   adminApi(
     new Request(`https://pdflare.example/admin/api/${path}`, { method, headers: { authorization: `Bearer ${password}`, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }),
@@ -18,7 +22,7 @@ const call = (store: Store | null, path: string, method = "GET", body?: unknown,
 function fakeUpstash(): typeof fetch {
   const strings = new Map<string, string>();
   const sets = new Map<string, Set<string>>();
-  const hashes = new Map<string, Map<string, number>>();
+  const hashes = new Map<string, Map<string, string>>();
   const run = ([cmd, ...a]: string[]): unknown => {
     switch (cmd) {
       case "GET": return strings.get(a[0]) ?? null;
@@ -28,8 +32,11 @@ function fakeUpstash(): typeof fetch {
       case "SADD": sets.set(a[0], (sets.get(a[0]) ?? new Set()).add(a[1])); return 1;
       case "SREM": return sets.get(a[0])?.delete(a[1]) ? 1 : 0;
       case "SMEMBERS": return [...(sets.get(a[0]) ?? [])];
-      case "HINCRBY": { const h = hashes.get(a[0]) ?? new Map(); h.set(a[1], (h.get(a[1]) ?? 0) + Number(a[2])); hashes.set(a[0], h); return h.get(a[1]); }
-      case "HGETALL": return [...(hashes.get(a[0]) ?? [])].flatMap(([f, v]) => [f, String(v)]);
+      case "HINCRBY": { const h = hashes.get(a[0]) ?? new Map(); h.set(a[1], String(Number(h.get(a[1]) ?? 0) + Number(a[2]))); hashes.set(a[0], h); return Number(h.get(a[1])); }
+      case "HSET": { const h = hashes.get(a[0]) ?? new Map(); h.set(a[1], a[2]); hashes.set(a[0], h); return 1; }
+      case "HDEL": return hashes.get(a[0])?.delete(a[1]) ? 1 : 0;
+      case "HKEYS": return [...(hashes.get(a[0])?.keys() ?? [])];
+      case "HGETALL": return [...(hashes.get(a[0]) ?? [])].flatMap(([f, v]) => [f, v]);
       default: throw new Error(`unexpected ${cmd}`);
     }
   };
@@ -39,9 +46,10 @@ function fakeUpstash(): typeof fetch {
 /** D1's statement API over node:sqlite, with the real migration. */
 function sqliteD1(): D1Like {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../migrations/0001_apps.sql", import.meta.url), "utf8"));
+  for (const m of ["0001_apps.sql", "0002_fonts.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  // D1 takes an ArrayBuffer for a BLOB; node:sqlite takes a typed array.
   const statement = (sql: string, values: unknown[] = []): D1Statement => ({
-    bind: (...v) => statement(sql, v),
+    bind: (...v) => statement(sql, v.map((x) => (x instanceof ArrayBuffer ? new Uint8Array(x) : x))),
     first: async <T>() => (db.prepare(sql).get(...(values as never[])) as T) ?? null,
     all: async <T>() => ({ results: db.prepare(sql).all(...(values as never[])) as T[] }),
     run: async () => db.prepare(sql).run(...(values as never[])),
@@ -95,6 +103,30 @@ describe.each(stores)("admin API on %s", (_name, make) => {
     const u = await (await call(store, "apps/shop/usage?month=2026-12")).json();
     expect(u).toEqual({ name: "shop", month: "2026-12", total: 3, days: { "2026-12-01": 2, "2026-12-02": 1 } });
   });
+
+  it("uploads, lists, replaces and removes an app's fonts", async () => {
+    const store = make();
+    await call(store, "apps", "POST", { name: "brand" });
+    const res = await upload(store, "apps/brand/fonts/Plex.ttf", fontBytes);
+    expect(res.status).toBe(201);
+    const { font } = await res.json();
+    expect(font).toMatchObject({ file: "Plex.ttf", size: fontBytes.length, sha256: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(await store.fontData("brand", "Plex.ttf")).toEqual(new Uint8Array(fontBytes));
+    const again = await (await upload(store, "apps/brand/fonts/Plex.ttf", fontBytes)).json();
+    expect(again.font).toMatchObject({ file: "Plex.ttf", sha256: font.sha256 });
+    expect((await (await call(store, "apps/brand/fonts")).json()).fonts).toEqual([again.font]);
+
+    expect((await upload(store, "apps/brand/fonts/notes.txt", fontBytes)).status).toBe(400);
+    expect((await upload(store, "apps/brand/fonts/Fake.ttf", new TextEncoder().encode("not a font at all"))).status).toBe(400);
+    expect((await upload(store, "apps/nobody/fonts/Plex.ttf", fontBytes)).status).toBe(404);
+
+    expect((await call(store, "apps/brand/fonts/Plex.ttf", "DELETE")).status).toBe(204);
+    expect(await store.fonts("brand")).toEqual([]);
+    await upload(store, "apps/brand/fonts/Plex.ttf", fontBytes);
+    await call(store, "apps/brand", "DELETE");
+    expect(await store.fonts("brand")).toEqual([]);
+    expect(await store.fontData("brand", "Plex.ttf")).toBeNull();
+  });
 });
 
 describe("admin access", () => {
@@ -110,6 +142,14 @@ describe("admin access", () => {
     expect((await adminPage({ password: PASSWORD, store: null })).status).toBe(200);
     expect((await adminPage({ password: PASSWORD, store: null, ui: "off" })).status).toBe(404);
     expect((await call(null, "apps")).status).toBe(503);
+  });
+
+  it("refuses a font over the upload size", async () => {
+    const store = memoryStore();
+    await call(store, "apps", "POST", { name: "big" });
+    const big = new Uint8Array(1_900_001);
+    big.set([0, 1, 0, 0]);
+    expect((await upload(store, "apps/big/fonts/Big.ttf", big)).status).toBe(413);
   });
 
   it("checks names and caps", async () => {
