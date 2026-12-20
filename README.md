@@ -66,10 +66,10 @@ Values in `inputs` are read in Typst as `sys.inputs`. Binary files are sent as `
 
 ## JavaScript client
 
-[`pdflare`](clients/js) is a typed client with no dependencies, for Node, Bun, Deno, Workers and Vercel Functions:
+[`@muddassirhq/pdflare`](clients/js) is a typed client with no dependencies, for Node, Bun, Deno, Workers and Vercel Functions:
 
 ```ts
-import { PDFlare } from "pdflare";
+import { PDFlare } from "@muddassirhq/pdflare";
 
 const pdflare = new PDFlare({ baseUrl: "https://pdflare.example.com", apiKey: process.env.PDFLARE_KEY! });
 const pdf = await pdflare.render({ main: "= Hello", pdf: { standard: "a-3b" } });

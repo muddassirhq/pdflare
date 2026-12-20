@@ -1,9 +1,9 @@
-# pdflare
+# @muddassirhq/pdflare
 
 Typed client for [PDFlare](https://github.com/muddassirhq/pdflare), the open-source service that turns Typst templates into PDFs and SVGs. No dependencies. Runs on Node 20+, Bun, Deno, Cloudflare Workers and Vercel Functions.
 
 ```sh
-npm install pdflare
+npm install @muddassirhq/pdflare
 ```
 
 You need a PDFlare deployment and an app key. Create the app in your deployment's `/admin` page, or with `PDFlareAdmin` below.
@@ -11,7 +11,7 @@ You need a PDFlare deployment and an app key. Create the app in your deployment'
 ## Render a PDF
 
 ```ts
-import { PDFlare } from "pdflare";
+import { PDFlare } from "@muddassirhq/pdflare";
 import { writeFile } from "node:fs/promises";
 
 const pdflare = new PDFlare({
@@ -60,7 +60,7 @@ const families = await pdflare.fonts(); // built-in fonts and the app's uploads
 Every failure throws a `PDFlareError` with the HTTP `status`, the API's `code` and, when Typst could not compile the template, its `diagnostics`.
 
 ```ts
-import { PDFlareError } from "pdflare";
+import { PDFlareError } from "@muddassirhq/pdflare";
 
 try {
   await pdflare.render({ main: "#undefined-thing" });
@@ -85,7 +85,7 @@ try {
 `PDFlareAdmin` uses the deployment's admin password. Keep it on your server, never in a browser.
 
 ```ts
-import { PDFlareAdmin } from "pdflare";
+import { PDFlareAdmin } from "@muddassirhq/pdflare";
 import { readFile } from "node:fs/promises";
 
 const admin = new PDFlareAdmin({ baseUrl: "https://pdflare.example.com", password: process.env.PDFLARE_ADMIN! });
