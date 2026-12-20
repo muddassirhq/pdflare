@@ -97,6 +97,14 @@ const usage = await admin.usage("invoices"); // renders per day this month
 
 Also: `apps()`, `app(name)`, `updateApp(name, { active, monthlyLimit })`, `rotateKey(name)`, `deleteApp(name)`, `appFonts(name)` and `deleteFont(name, file)`.
 
+## Releasing (maintainers)
+
+The `Publish client` workflow publishes this package to npm with trusted publishing, so no npm token is stored and every release carries provenance. To release, raise `version` in this folder's `package.json`, merge it, then push a matching tag:
+
+```sh
+git tag client-v0.1.1 && git push origin client-v0.1.1
+```
+
 ## License
 
 [Apache-2.0](LICENSE). Copyright 2026 [@muddassirhq](https://github.com/muddassirhq). If you redistribute this package or a modified copy, always include the LICENSE file, keep the NOTICE file and existing notices, and mark the files you changed. See the [attribution guide](https://github.com/muddassirhq/pdflare#attribution).
