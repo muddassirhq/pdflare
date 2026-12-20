@@ -88,6 +88,33 @@ const LANDING_CSS = `
   .page .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; font: 10.5px/1 var(--mono); color: var(--faint); }
   .page .stamp { border: 1.5px solid var(--ember); color: var(--ember); font: 600 10px/1 var(--mono); letter-spacing: .08em; padding: 5px 7px; border-radius: 3px; transform: rotate(-4deg); }
 
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font: 400 32px/1.15 var(--serif); letter-spacing: -.01em; margin: 0 0 12px; }
+  .sub { color: var(--soft); margin: 0 0 36px; max-width: 36em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .cell { background: var(--paper); padding: 26px 24px; }
+  .cell h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 8px; }
+  .cell p { margin: 0; color: var(--soft); font-size: 14.5px; }
+  .cell .n { font: 400 13px/1 var(--mono); color: var(--ember); display: block; margin-bottom: 14px; }
+
+  .code { background: var(--code); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .code .tabs { display: flex; gap: 2px; padding: 10px 12px 0; border-bottom: 1px solid var(--line); }
+  .code .tabs span { font: 500 12px/1 var(--sans); color: var(--faint); padding: 8px 10px 10px; }
+  .code .tabs span.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ember); }
+  .code pre { margin: 0; padding: 22px 24px; font-size: 13px; line-height: 1.7; overflow-x: auto; color: var(--soft); }
+  .code .k { color: var(--ember); }
+  .code .s { color: var(--ink); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: s; }
+  .steps div { padding-top: 18px; border-top: 2px solid var(--ink); }
+  .steps h3 { font: 600 15px var(--sans); margin: 0 0 6px; }
+  .steps p { margin: 0; color: var(--soft); font-size: 14.5px; }
+
+  .close { text-align: center; padding-top: 80px; padding-bottom: 80px; }
+  .close h2 { font-size: 40px; margin-bottom: 14px; }
+  .close .ctas { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--faint); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   footer a { text-decoration: none; }
   footer a:hover { color: var(--ink); }
 
