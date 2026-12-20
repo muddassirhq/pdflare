@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Product page at `/`.
 - Ibarra Real Nova in the built-in fonts, with its italic.
 - Custom fonts in TTF, OTF, TTC, WOFF or WOFF2: font links (cached), fonts sent in the request, and fonts uploaded per app.
+- `pdflare` JavaScript client in `clients/js`: render, fonts, typed errors and the admin API.
 
 ## [0.1.0]
 

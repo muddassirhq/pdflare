@@ -1,0 +1,51 @@
+{
+  "name": "pdflare",
+  "version": "0.1.0",
+  "description": "Typed client for the PDFlare API: render PDFs and SVGs from Typst templates, and manage apps and fonts",
+  "license": "Apache-2.0",
+  "author": "muddassirhq (https://github.com/muddassirhq)",
+  "homepage": "https://github.com/muddassirhq/pdflare/tree/main/clients/js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muddassirhq/pdflare.git",
+    "directory": "clients/js"
+  },
+  "bugs": {
+    "url": "https://github.com/muddassirhq/pdflare/issues"
+  },
+  "funding": "https://github.com/sponsors/muddassirhq",
+  "keywords": [
+    "pdf",
+    "pdf-generation",
+    "typst",
+    "invoice",
+    "pdf-a",
+    "api-client"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
