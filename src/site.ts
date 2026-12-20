@@ -109,6 +109,8 @@ const LANDING_CSS = `
   .steps div { padding-top: 18px; border-top: 2px solid var(--ink); }
   .steps h3 { font: 600 15px var(--sans); margin: 0 0 6px; }
   .steps p { margin: 0; color: var(--soft); font-size: 14.5px; }
+  .license { margin: 36px 0 0; max-width: 44em; font-size: 14px; color: var(--soft); }
+  .license a { color: var(--ink); }
 
   .close { text-align: center; padding-top: 80px; padding-bottom: 80px; }
   .close h2 { font-size: 40px; margin-bottom: 14px; }
@@ -206,6 +208,7 @@ export const LANDING_HTML = page(
         <div><h3>Add an app</h3><p>Create a key from the admin API. Only its hash is stored.</p></div>
         <div><h3>Render</h3><p>POST a template and data. Get a PDF or SVG back.</p></div>
       </div>
+      <p class="license">Free for personal and commercial use. Every copy you share must always include the LICENSE file, keep the NOTICE file and existing notices, and mark the files you change. A "Powered by PDFlare" credit is appreciated, and the documents you render are yours. <a href="${REPO}#attribution">Attribution guide</a></p>
     </div>
   </section>
 
