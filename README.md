@@ -227,3 +227,19 @@ PDFlare is created and maintained by [@muddassirhq](https://github.com/muddassir
 ## License
 
 [Apache-2.0](LICENSE). Copyright 2026 [@muddassirhq](https://github.com/muddassirhq). Typst is a trademark of Typst GmbH. PDFlare is an independent project and is not affiliated with Typst GmbH or Cloudflare, Inc.
+
+### Attribution
+
+You can use, change and sell PDFlare, including inside commercial products. Every copy you share, whether as source, a fork, a Docker image or bundled into your own product, must:
+
+- **Always include the [LICENSE](LICENSE) file**, unchanged.
+- Keep the [NOTICE](NOTICE) file and every copyright, patent, trademark and attribution notice already in the code.
+- Mark the files you changed.
+
+Please also credit the project where people will see it, such as your README, docs or about page:
+
+```text
+Powered by PDFlare (https://github.com/muddassirhq/pdflare), licensed under Apache-2.0.
+```
+
+The license gives no rights to the PDFlare name or logo, so don't present a fork or product as PDFlare itself or as endorsed by it. Running PDFlare as a hosted service without handing out its code carries no attribution duty, though a credit is appreciated. PDFs and SVGs you render with PDFlare are yours and need no attribution.
