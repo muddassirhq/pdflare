@@ -64,6 +64,19 @@ Data and images travel with the request. Templates read them as files:
 
 Values in `inputs` are read in Typst as `sys.inputs`. Binary files are sent as `{ "base64": "..." }`.
 
+## JavaScript client
+
+[`pdflare`](clients/js) is a typed client with no dependencies, for Node, Bun, Deno, Workers and Vercel Functions:
+
+```ts
+import { PDFlare } from "pdflare";
+
+const pdflare = new PDFlare({ baseUrl: "https://pdflare.example.com", apiKey: process.env.PDFLARE_KEY! });
+const pdf = await pdflare.render({ main: "= Hello", pdf: { standard: "a-3b" } });
+```
+
+It also covers fonts, typed errors and the admin API. See its [README](clients/js#readme).
+
 ## API reference
 
 Every call except `/health` sends `Authorization: Bearer <key>`.
@@ -203,7 +216,7 @@ Requires Node.js 22.18 or newer.
 
 ## Roadmap
 
-- Typed client SDKs for TypeScript and Python.
+- Typed client SDK for Python.
 - Image output (PNG).
 
 Ideas and votes are welcome in [Discussions](https://github.com/muddassirhq/pdflare/discussions).

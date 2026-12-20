@@ -30,7 +30,7 @@
     "serve": "FONT_DIRS=.fonts WORKSPACE=.project node container/main.ts",
     "pretest": "node scripts/fetch-fonts.ts .fonts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p container && tsc --noEmit -p api",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p container && tsc --noEmit -p api && tsc --noEmit -p clients/js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
