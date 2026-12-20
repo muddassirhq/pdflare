@@ -67,16 +67,26 @@ const LANDING_CSS = `
   .install { margin-top: 28px; font: 14px var(--mono); color: var(--faint); }
   .install b { color: var(--ink); font-weight: 500; }
 
-  .sheet { position: relative; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 34px 32px 30px; box-shadow: 0 1px 0 var(--line), 0 30px 60px -30px rgba(40, 30, 20, .25); transform: rotate(.6deg); }
-  .sheet::after { content: ""; position: absolute; inset: 10px -10px -10px 10px; border: 1px solid var(--line); border-radius: 6px; z-index: -1; background: var(--sheet); transform: rotate(-1.6deg); }
-  .sheet .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 18px; }
-  .sheet .title { font: 400 26px/1 var(--serif); }
-  .sheet .meta { font-size: 12px; color: var(--faint); text-align: right; line-height: 1.5; }
-  .sheet table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .sheet td { padding: 7px 0; border-bottom: 1px dashed var(--line); color: var(--soft); }
-  .sheet td:last-child { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .sheet .total td { border: 0; padding-top: 14px; font-weight: 600; color: var(--ink); font-size: 15px; }
-  .sheet .stamp { position: absolute; right: 26px; bottom: -14px; background: var(--ember); color: #fff; font: 600 11px/1 var(--mono); letter-spacing: .08em; padding: 7px 10px; border-radius: 4px; }
+  .doc { position: relative; width: min(100%, 380px); aspect-ratio: 1 / 1.414; margin: 0 auto; }
+  .page { position: absolute; inset: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 2px; box-shadow: 0 1px 2px rgba(40, 30, 20, .06), 0 22px 44px -22px rgba(40, 30, 20, .3); }
+  .page.b2 { transform: translate(-22px, 12px) rotate(-7deg); }
+  .page.b1 { transform: translate(-10px, 5px) rotate(-3.5deg); }
+  .page.front { display: flex; flex-direction: column; padding: 11% 9% 7%; transform: rotate(1deg); }
+  .page .tab { position: absolute; top: 0; right: 9%; transform: translateY(-100%); background: var(--ember); color: #fff; font: 600 10px/1 var(--mono); letter-spacing: .1em; padding: 5px 8px 4px; border-radius: 3px 3px 0 0; }
+  .page .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 16px; }
+  .page .title { font: 400 26px/1 var(--serif); }
+  .page .meta { font-size: 11px; color: var(--faint); text-align: right; line-height: 1.5; }
+  .page .to { font-size: 12px; color: var(--faint); line-height: 1.5; margin: 0 0 18px; }
+  .page .to b { display: block; color: var(--ink); font-weight: 500; }
+  .page table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .page th { text-align: left; font: 500 10px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 0 8px; border-bottom: 1px solid var(--line); }
+  .page th:last-child, .page td:last-child { text-align: right; }
+  .page td { padding: 7px 0; border-bottom: 1px dashed var(--line); color: var(--soft); }
+  .page td:last-child { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .page .total td { border: 0; padding-top: 14px; font-weight: 600; color: var(--ink); font-size: 14px; }
+  .page .note { margin: auto 0 14px; font-size: 11px; color: var(--faint); line-height: 1.6; }
+  .page .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; font: 10.5px/1 var(--mono); color: var(--faint); }
+  .page .stamp { border: 1.5px solid var(--ember); color: var(--ember); font: 600 10px/1 var(--mono); letter-spacing: .08em; padding: 5px 7px; border-radius: 3px; transform: rotate(-4deg); }
 
   section { padding: 56px 0; border-top: 1px solid var(--line); }
   h2 { font: 400 32px/1.15 var(--serif); letter-spacing: -.01em; margin: 0 0 12px; }
@@ -110,7 +120,7 @@ const LANDING_CSS = `
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 48px; }
-    .sheet { transform: none; }
+    .doc { width: min(80%, 340px); }
     .grid, .steps { grid-template-columns: 1fr; }
     .nav .hide { display: none; }
   }
@@ -137,15 +147,23 @@ export const LANDING_HTML = page(
       </div>
       <p class="install"><b>POST</b> /v1/render &nbsp;·&nbsp; PDF or SVG &nbsp;·&nbsp; PDF/A-3 ready</p>
     </div>
-    <div class="sheet" aria-hidden="true">
-      <div class="head"><span class="title">Invoice</span><span class="meta">INV-0042<br />16 Dec 2026</span></div>
-      <table>
-        <tr><td>Design system audit</td><td>2,400.00</td></tr>
-        <tr><td>Component library, 24 parts</td><td>6,000.00</td></tr>
-        <tr><td>Documentation site</td><td>1,850.00</td></tr>
-        <tr class="total"><td>Total</td><td>10,250.00</td></tr>
-      </table>
-      <span class="stamp">PDF/A-3B</span>
+    <div class="doc" aria-hidden="true">
+      <div class="page b2"></div>
+      <div class="page b1"></div>
+      <div class="page front">
+        <span class="tab">PDF</span>
+        <div class="head"><span class="title">Invoice</span><span class="meta">INV-0042<br />16 Dec 2026</span></div>
+        <p class="to">Billed to<b>Northwind Trading LLC</b></p>
+        <table>
+          <tr><th>Description</th><th>Amount</th></tr>
+          <tr><td>Design system audit</td><td>AED 2,400.00</td></tr>
+          <tr><td>Component library, 24 parts</td><td>AED 6,000.00</td></tr>
+          <tr><td>Documentation site</td><td>AED 1,850.00</td></tr>
+          <tr class="total"><td>Total</td><td>AED 10,250.00</td></tr>
+        </table>
+        <p class="note">Due 30 Dec 2026, by bank transfer.<br />Thank you for your business.</p>
+        <div class="foot"><span class="stamp">PDF/A-3B</span><span>Page 1 of 1</span></div>
+      </div>
     </div>
   </div>
 
