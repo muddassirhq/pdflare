@@ -1,5 +1,7 @@
 // The product page at /, and the brand shared with the admin page.
 
+import { metaTags, PREVIEW_ALT, type PageMeta } from "./meta.ts";
+
 export const MARK = `<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 2c1.6 5.2 7.5 8.6 7.5 16a7.5 7.5 0 0 1-15 0c0-3.3 1.6-5.6 3.4-7.4.2 2.4 1.2 4 2.8 4.8C13.6 10.8 14.2 6.4 16 2z" fill="var(--ember)"/><rect x="11" y="21" width="10" height="1.6" rx=".8" fill="var(--paper)"/><rect x="11" y="24.4" width="7" height="1.6" rx=".8" fill="var(--paper)"/></svg>`;
 
 const FAVICON = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2c1.6 5.2 7.5 8.6 7.5 16a7.5 7.5 0 0 1-15 0c0-3.3 1.6-5.6 3.4-7.4.2 2.4 1.2 4 2.8 4.8C13.6 10.8 14.2 6.4 16 2z" fill="#d9480f"/></svg>`)}`;
@@ -32,16 +34,14 @@ export const BRAND_CSS = `
   code, pre { font-family: var(--mono); }
 `;
 
-export function page(title: string, description: string, body: string, extraCss = ""): string {
+export function page(title: string, description: string, body: string, extraCss = "", meta: PageMeta = {}): string {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${title}</title>
-<meta name="description" content="${description}" />
-<meta property="og:title" content="${title}" />
-<meta property="og:description" content="${description}" />
+${metaTags(title, description, meta)}
 <meta name="theme-color" content="#faf8f4" />
 <link rel="icon" href="${FAVICON}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,6 +56,9 @@ ${body}
 }
 
 const REPO = "https://github.com/muddassirhq/pdflare";
+
+/** The public deployment, for a home page built without a request. */
+const SITE = "https://pdflare.vercel.app";
 
 const LANDING_CSS = `
   .hero { padding-top: 72px; padding-bottom: 56px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
@@ -129,7 +132,7 @@ const LANDING_CSS = `
   @media (max-width: 480px) { h1 br { display: none; } }
 `;
 
-export const LANDING_HTML = page(
+const landingHtml = (origin: string) => page(
   "PDFlare: PDFs from one API call",
   "Open-source PDF rendering on Cloudflare Workers or Vercel. Send a Typst template and data, get a pixel-perfect PDF back.",
   `<header class="wrap bar">
@@ -225,8 +228,10 @@ export const LANDING_HTML = page(
   </div>
 </footer>`,
   LANDING_CSS,
+  { url: `${origin}/`, image: `${origin}/og.png`, imageAlt: PREVIEW_ALT },
 );
 
-export function homePage(): Response {
-  return new Response(LANDING_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+export function homePage(request?: Request): Response {
+  const origin = request ? new URL(request.url).origin : SITE;
+  return new Response(landingHtml(origin), { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
 }
