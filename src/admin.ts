@@ -715,4 +715,5 @@ const ADMIN_HTML = page(
 </dialog>
 <script>${ADMIN_SCRIPT}</script>`,
   ADMIN_CSS,
+  { robots: "noindex, nofollow" },
 );
