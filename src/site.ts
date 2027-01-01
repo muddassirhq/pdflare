@@ -158,7 +158,7 @@ const landingHtml = (origin: string) => page(
       <div class="page front">
         <span class="tab">PDF</span>
         <div class="head"><span class="title">Invoice</span><span class="meta">INV-0042<br />16 Dec 2026</span></div>
-        <p class="to">Billed to<b>Northwind Trading LLC</b></p>
+        <p class="to">Billed to<b>Ather Sultana INC</b></p>
         <table>
           <tr><th>Description</th><th>Amount</th></tr>
           <tr><td>Design system audit</td><td>AED 2,400.00</td></tr>
