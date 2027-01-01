@@ -141,7 +141,7 @@ export const LANDING_HTML = page(
   <div class="wrap hero">
     <div>
       <span class="eyebrow">Open-source PDF rendering</span>
-      <h1>Documents, <em>beautifully</em> set.<br />From one API call.</h1>
+      <h1>Documents, <em>beautifully</em> set.<br /> From one API call.</h1>
       <p class="lede">Send a Typst template and its data over HTTP and get a pixel-perfect PDF back. PDFlare runs on Cloudflare Workers or Vercel, sleeps when idle and has no servers to look after.</p>
       <div class="ctas">
         <a class="btn primary" href="/docs">Read the API</a>
