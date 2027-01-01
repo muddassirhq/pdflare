@@ -687,7 +687,7 @@ const ADMIN_HTML = page(
       <form id="addForm" class="create-grid">
         <div class="field">
           <label for="newName">App name</label>
-          <input id="newName" placeholder="e.g. virtualcfo" autocomplete="off" required pattern="[a-z0-9][a-z0-9-]{0,39}" maxlength="40" aria-describedby="nameHelp" />
+          <input id="newName" placeholder="e.g. virtualcfo" autocomplete="off" required pattern="[a-z0-9](?:[a-z0-9]|-){0,39}" maxlength="40" aria-describedby="nameHelp" />
         </div>
         <div class="field">
           <label for="newLimit">Monthly render cap</label>
