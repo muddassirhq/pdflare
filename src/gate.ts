@@ -49,6 +49,7 @@ export function fontFamilies(): { family: string; weights: number[]; styles: str
 
 export type Route =
   | { kind: "home" }
+  | { kind: "og-image" }
   | { kind: "health" }
   | { kind: "fonts" }
   | { kind: "docs" }
@@ -62,6 +63,7 @@ export type Route =
 export function route(request: Request): Route {
   const { pathname } = new URL(request.url);
   if (request.method === "GET" && pathname === "/") return { kind: "home" };
+  if (request.method === "GET" && pathname === "/og.png") return { kind: "og-image" };
   if (request.method === "GET" && (pathname === "/docs" || pathname === "/scalar")) return { kind: "docs" };
   if (request.method === "GET" && pathname === "/openapi.json") return { kind: "openapi" };
   if (request.method === "GET" && pathname === "/health") return { kind: "health" };

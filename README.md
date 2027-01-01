@@ -17,6 +17,20 @@ Send a template and data over HTTP, get a pixel-perfect PDF back. No servers to 
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="PDFlare home page on a desktop screen" width="70%" />
+  <img src="docs/screenshots/home-mobile.png" alt="PDFlare home page on a phone" width="24%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/admin.png" alt="Admin dashboard with app totals and the form to create an app" width="49%" />
+  <img src="docs/screenshots/admin-apps.png" alt="Admin app list with monthly usage, caps and key actions" width="49%" />
+</p>
+
+The admin screenshots show sample apps.
+
 ## Why PDFlare
 
 Most PDF services run a headless browser on a server you have to size, patch and pay for around the clock. PDFlare compiles documents with [Typst](https://typst.app), a modern typesetting system, and runs on serverless platforms that scale to zero.

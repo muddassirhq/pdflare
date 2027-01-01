@@ -8,6 +8,7 @@ import { capReached, identify, today } from "./apps.ts";
 import { fontHosts, resolveFonts } from "./fonts.ts";
 import { fontFamilies, json, route } from "./gate.ts";
 import { openApiDocument, scalarHtml } from "./openapi.ts";
+import { ogImage } from "./og-image.ts";
 import { homePage } from "./site.ts";
 import { d1Store } from "./store-d1.ts";
 
@@ -39,10 +40,11 @@ export default {
     const admin: AdminConfig = { password: env.ADMIN_PASSWORD, store: env.DB ? d1Store(env.DB) : null, ui: env.ADMIN_UI };
     const r = route(request);
     if (r.kind === "error") return r.response;
-    if (r.kind === "home") return homePage();
+    if (r.kind === "home") return homePage(request);
+    if (r.kind === "og-image") return ogImage();
     if (r.kind === "health") return json(200, { ok: true });
     if (r.kind === "openapi") return json(200, openApiDocument);
-    if (r.kind === "docs") return new Response(scalarHtml("/openapi.json"), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+    if (r.kind === "docs") return new Response(scalarHtml("/openapi.json", new URL(request.url).origin), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
     if (r.kind === "admin") return adminPage(admin);
     if (r.kind === "admin-api") return adminApi(request, admin);
     const caller = await identify(request.headers.get("authorization"), env.RENDER_KEYS, admin.store);

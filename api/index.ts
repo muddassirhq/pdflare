@@ -10,6 +10,7 @@ import { capReached, identify, today } from "../src/apps.ts";
 import { fontHosts, resolveFonts } from "../src/fonts.ts";
 import { fontFamilies, json, route } from "../src/gate.ts";
 import { openApiDocument, scalarHtml } from "../src/openapi.ts";
+import { ogImage } from "../src/og-image.ts";
 import { homePage } from "../src/site.ts";
 import { upstashFromEnv } from "../src/store-upstash.ts";
 
@@ -32,10 +33,11 @@ const fromEnv = (): AdminConfig => ({ password: process.env.ADMIN_PASSWORD, stor
 export async function handle(request: Request, keys = process.env.RENDER_KEYS, admin: AdminConfig = fromEnv()): Promise<Response> {
   const r = route(request);
   if (r.kind === "error") return r.response;
-  if (r.kind === "home") return homePage();
+  if (r.kind === "home") return homePage(request);
+  if (r.kind === "og-image") return ogImage();
   if (r.kind === "health") return json(200, { ok: true });
   if (r.kind === "openapi") return json(200, openApiDocument);
-  if (r.kind === "docs") return new Response(scalarHtml("/openapi.json"), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+  if (r.kind === "docs") return new Response(scalarHtml("/openapi.json", new URL(request.url).origin), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   if (r.kind === "admin") return adminPage(admin);
   if (r.kind === "admin-api") return adminApi(request, admin);
   const caller = await identify(request.headers.get("authorization"), keys, admin.store);

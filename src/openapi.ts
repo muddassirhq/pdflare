@@ -1,3 +1,5 @@
+import { metaTags, PREVIEW_ALT } from "./meta.ts";
+
 export const openApiDocument = {
   openapi: "3.1.0",
   info: {
@@ -120,7 +122,11 @@ export const openApiDocument = {
   },
 };
 
-export function scalarHtml(specUrl: string): string {
+const DOCS_DESCRIPTION = "Reference for the PDFlare HTTP API: render a PDF or SVG from a Typst template, list fonts, and manage apps, keys and usage.";
+
+/** `origin` is the deployment's address, used for the canonical URL and link preview. */
+export function scalarHtml(specUrl: string, origin = ""): string {
+  const meta = origin ? { url: `${origin}/docs`, image: `${origin}/og.png`, imageAlt: PREVIEW_ALT } : {};
   const encodedUrl = specUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   return `<!doctype html>
 <html>
@@ -128,6 +134,7 @@ export function scalarHtml(specUrl: string): string {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PDFlare API Reference</title>
+${metaTags("PDFlare API Reference", DOCS_DESCRIPTION, meta)}
   </head>
   <body>
     <script
